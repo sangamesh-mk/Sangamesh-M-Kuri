@@ -22,6 +22,7 @@ export function BlogAndSocialSection({
   posts,
   socialLinks,
   email,
+  isOwner = false,
   onCopyEmail,
   emailCopied,
   onOpenArticle,
@@ -30,6 +31,7 @@ export function BlogAndSocialSection({
   posts: BlogPost[];
   socialLinks: SocialLinkItem[];
   email: string;
+  isOwner?: boolean;
   onCopyEmail: () => void;
   emailCopied: boolean;
   onOpenArticle: (post: BlogPost) => void;
@@ -38,6 +40,7 @@ export function BlogAndSocialSection({
   const [blogSearch, setBlogSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [showDrafts, setShowDrafts] = useState(false);
+  const effectiveShowDrafts = isOwner && showDrafts;
 
   const draftCount = useMemo(
     () => posts.filter((p) => p.status === 'draft').length,
@@ -45,20 +48,20 @@ export function BlogAndSocialSection({
   );
 
   const categories = useMemo(() => {
-    const relevant = showDrafts
+    const relevant = effectiveShowDrafts
       ? posts
       : posts.filter((p) => p.status !== 'draft');
     return ['All', ...Array.from(new Set(relevant.map((p) => p.category)))];
-  }, [posts, showDrafts]);
+  }, [posts, effectiveShowDrafts]);
 
   const filteredPosts = useMemo(
     () =>
       filterBlogPosts(posts, {
         searchQuery: blogSearch,
         selectedCategory,
-        includeDrafts: showDrafts,
+        includeDrafts: effectiveShowDrafts,
       }),
-    [posts, blogSearch, selectedCategory, showDrafts]
+    [posts, blogSearch, selectedCategory, effectiveShowDrafts]
   );
 
   const socialGroups: SocialLinkItem['category'][] = [
@@ -119,17 +122,19 @@ export function BlogAndSocialSection({
                 )}
               </div>
 
-              <button
-                type="button"
-                onClick={onOpenArticleManager}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-[#0D1017] hover:border-blue-500 text-xs font-semibold text-slate-800 dark:text-slate-200 transition-colors whitespace-nowrap shrink-0"
-              >
-                <FileEdit
-                  className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400"
-                  aria-hidden="true"
-                />
-                <span>Manage Articles</span>
-              </button>
+              {isOwner && (
+                <button
+                  type="button"
+                  onClick={onOpenArticleManager}
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-[#0D1017] hover:border-blue-500 text-xs font-semibold text-slate-800 dark:text-slate-200 transition-colors whitespace-nowrap shrink-0"
+                >
+                  <FileEdit
+                    className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400"
+                    aria-hidden="true"
+                  />
+                  <span>Manage Articles</span>
+                </button>
+              )}
             </div>
           </div>
 
@@ -155,7 +160,7 @@ export function BlogAndSocialSection({
               ))}
             </div>
 
-            {draftCount > 0 && (
+            {isOwner && draftCount > 0 && (
               <button
                 type="button"
                 onClick={() => setShowDrafts((prev) => !prev)}

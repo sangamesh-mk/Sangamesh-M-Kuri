@@ -20,6 +20,7 @@ import { getRelatedArticles } from '../utils/portfolioFilters';
 export function ArticlePage({
   article,
   allArticles,
+  isOwner = false,
   isPreviewMode = false,
   onBackToWriting,
   onSelectArticle,
@@ -29,6 +30,7 @@ export function ArticlePage({
 }: {
   article: BlogPost;
   allArticles: BlogPost[];
+  isOwner?: boolean;
   isPreviewMode?: boolean;
   onBackToWriting: () => void;
   onSelectArticle: (post: BlogPost) => void;
@@ -72,26 +74,28 @@ export function ArticlePage({
             </span>
           </button>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            {isPreviewMode && onPublishPreview && (
+          {isOwner && (
+            <div className="flex flex-wrap items-center gap-2.5">
+              {isPreviewMode && onPublishPreview && (
+                <button
+                  type="button"
+                  onClick={() => onPublishPreview(article)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors"
+                >
+                  <Send className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Publish Article</span>
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => onPublishPreview(article)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors"
+                onClick={onOpenManager}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-[#0D1017] hover:border-blue-500 text-xs font-semibold text-slate-800 dark:text-slate-200 transition-colors"
               >
-                <Send className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Publish Article</span>
+                <FileEdit className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+                <span>Manage Articles</span>
               </button>
-            )}
-            <button
-              type="button"
-              onClick={onOpenManager}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-[#0D1017] hover:border-blue-500 text-xs font-semibold text-slate-800 dark:text-slate-200 transition-colors"
-            >
-              <FileEdit className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" aria-hidden="true" />
-              <span>Manage Articles</span>
-            </button>
-          </div>
+            </div>
+          )}
         </div>
 
         {isPreviewMode && (

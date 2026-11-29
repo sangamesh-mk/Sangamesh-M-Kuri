@@ -1,0 +1,187 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    // Only the verified portfolio owner (Sangamesh M Kuri) has write/admin privileges
+    function isOwnerAdmin() {
+      return isVerified()
+        && request.auth.token.email == 'sangameshmkuri94@gmail.com';
+    }
+
+    function isValidProfile(profile) {
+      return profile is map
+        && profile.keys().hasAll([
+          'name',
+          'headline',
+          'roles',
+          'heroSummary',
+          'location',
+          'email',
+          'avatarUrl',
+          'aboutIntro',
+          'aboutDetails',
+          'focusHighlights'
+        ])
+        && profile.keys().hasOnly([
+          'name',
+          'headline',
+          'roles',
+          'heroSummary',
+          'location',
+          'email',
+          'avatarUrl',
+          'aboutIntro',
+          'aboutDetails',
+          'focusHighlights'
+        ])
+        && profile.name is string
+        && profile.name.size() >= 1
+        && profile.name.size() <= 120
+        && profile.headline is string
+        && profile.headline.size() <= 400
+        && profile.heroSummary is string
+        && profile.heroSummary.size() <= 1500
+        && profile.location is string
+        && profile.location.size() <= 120
+        && profile.email is string
+        && profile.email.size() <= 200
+        && profile.avatarUrl is string
+        && profile.avatarUrl.size() <= 1000
+        && profile.aboutIntro is string
+        && profile.aboutIntro.size() <= 2000
+        && profile.aboutDetails is map
+        && profile.aboutDetails.keys().hasOnly(['interests', 'philosophy', 'goals', 'passion'])
+        && profile.roles is list
+        && profile.roles.size() <= 12
+        && (profile.roles.size() == 0 || profile.roles[0] is string)
+        && profile.focusHighlights is list
+        && profile.focusHighlights.size() <= 8
+        && (profile.focusHighlights.size() == 0 || profile.focusHighlights[0] is map);
+    }
+
+    function isValidPortfolioConfig(data) {
+      return data.keys().hasAll([
+          'ownerUid',
+          'profile',
+          'skillCategories',
+          'plannedSkills',
+          'projects',
+          'timeline',
+          'education',
+          'socialLinks',
+          'blogPosts',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid',
+          'profile',
+          'skillCategories',
+          'plannedSkills',
+          'projects',
+          'timeline',
+          'education',
+          'socialLinks',
+          'blogPosts',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerUid is string
+        && isValidId(data.ownerUid)
+        && data.ownerUid == request.auth.uid
+        && isValidProfile(data.profile)
+        && data.skillCategories is list
+        && data.skillCategories.size() <= 30
+        && (data.skillCategories.size() == 0 || data.skillCategories[0] is map)
+        && data.plannedSkills is list
+        && data.plannedSkills.size() <= 40
+        && (data.plannedSkills.size() == 0 || data.plannedSkills[0] is map)
+        && data.projects is list
+        && data.projects.size() <= 50
+        && (data.projects.size() == 0 || data.projects[0] is map)
+        && data.timeline is list
+        && data.timeline.size() <= 100
+        && (data.timeline.size() == 0 || data.timeline[0] is map)
+        && data.education is list
+        && data.education.size() <= 10
+        && (data.education.size() == 0 || data.education[0] is map)
+        && data.socialLinks is list
+        && data.socialLinks.size() <= 30
+        && (data.socialLinks.size() == 0 || data.socialLinks[0] is map)
+        && data.blogPosts is list
+        && data.blogPosts.size() <= 100
+        && (data.blogPosts.size() == 0 || data.blogPosts[0] is map)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Public portfolio singleton (`/portfolio/main`): readable via get by anyone, writable ONLY by verified owner
+    match /portfolio/{docId} {
+      allow get: if isValidId(docId) && docId == 'main';
+      allow list: if false;
+
+      allow create: if isOwnerAdmin()
+        && isValidId(docId)
+        && docId == 'main'
+        && isValidPortfolioConfig(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isOwnerAdmin()
+        && isValidId(docId)
+        && docId == 'main'
+        && isValidPortfolioConfig(incoming())
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'profile',
+          'skillCategories',
+          'plannedSkills',
+          'projects',
+          'timeline',
+          'education',
+          'socialLinks',
+          'blogPosts',
+          'updatedAt'
+        ]);
+
+      allow delete: if isOwnerAdmin()
+        && isValidId(docId)
+        && docId == 'main';
+    }
+
+    // Connection health check path used at boot
+    match /test/{docId} {
+      allow get: if isValidId(docId) && docId == 'connection';
+      allow list, create, update, delete: if false;
+    }
+  }
+}

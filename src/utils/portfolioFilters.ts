@@ -3,6 +3,8 @@ import type {
   ProjectCategory,
   ProjectItem,
   SkillCategory,
+  TimelineCategory,
+  TimelineEntry,
 } from '../types/portfolio';
 
 export interface ProjectFilterOptions {
@@ -171,3 +173,65 @@ export function getRelatedArticles(
     .slice(0, limit)
     .map((entry) => entry.post);
 }
+
+export interface TimelineCategoryGroup {
+  category: TimelineCategory;
+  label: string;
+  subtitle: string;
+  entries: TimelineEntry[];
+}
+
+const TIMELINE_CATEGORY_META: Record<
+  TimelineCategory,
+  { label: string; subtitle: string }
+> = {
+  Experience: {
+    label: 'Experience',
+    subtitle: 'Academic engineering track, application builds, and hardware systems',
+  },
+  Internship: {
+    label: 'Internships',
+    subtitle: 'Industry roles and practical software engineering experience',
+  },
+  Hackathon: {
+    label: 'Hackathons & Project Expos',
+    subtitle: 'Team prototyping events, competitions, and live technical showcases',
+  },
+  Certification: {
+    label: 'Certifications',
+    subtitle: 'Verified technical courses and credential achievements',
+  },
+  Academic: {
+    label: 'Academic Results',
+    subtitle: 'Semester performance and cumulative academic standing',
+  },
+  'Open Source': {
+    label: 'Open Source & Coding Practice',
+    subtitle: 'Version control workflows and structured problem solving',
+  },
+};
+
+export const TIMELINE_GROUP_ORDER: TimelineCategory[] = [
+  'Experience',
+  'Internship',
+  'Hackathon',
+  'Certification',
+  'Academic',
+  'Open Source',
+];
+
+export function groupTimelineByCategory(
+  timeline: TimelineEntry[],
+  filter: 'All' | TimelineCategory
+): TimelineCategoryGroup[] {
+  const categoriesToShow =
+    filter === 'All' ? TIMELINE_GROUP_ORDER : [filter];
+
+  return categoriesToShow.map((category) => ({
+    category,
+    label: TIMELINE_CATEGORY_META[category].label,
+    subtitle: TIMELINE_CATEGORY_META[category].subtitle,
+    entries: timeline.filter((entry) => entry.category === category),
+  }));
+}
+

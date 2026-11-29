@@ -1,7 +1,20 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { onAuthStateChanged } from 'firebase/auth';
 import { AnimatePresence, motion } from 'motion/react';
 import { DEFAULT_PORTFOLIO_DATA } from './data/portfolioData';
-import type { PortfolioConfig, ThemeMode } from './types/portfolio';
+import {
+  auth,
+  fetchPublishedPortfolio,
+  savePublishedPortfolio,
+  signInPortfolioOwner,
+  signOutPortfolioOwner,
+} from './firebase';
+import type { BlogPost, PortfolioConfig, ThemeMode } from './types/portfolio';
+import {
+  OWNER_EMAIL,
+  isVerifiedOwnerUser,
+  mergePublishedPortfolioConfig,
+} from './utils/ownerAuth';
 import { buildResumePdfBytes } from './utils/pdfGenerator';
 import {
   DesktopCursor,
@@ -25,10 +38,8 @@ import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { PortfolioEditorModal } from './components/PortfolioEditorModal';
 import { NotFoundPage } from './components/NotFoundPage';
-import type { BlogPost } from './types/portfolio';
 
 const THEME_STORAGE_KEY = 'smk_portfolio_theme';
-const CONFIG_STORAGE_KEY = 'smk_portfolio_config_v11';
 
 function parseLocationRoute(): { isNotFound: boolean; articleSlug: string | null } {
   const path = window.location.pathname;
@@ -56,23 +67,11 @@ export default function App() {
     return 'dark';
   });
 
-  const [config, setConfig] = useState<PortfolioConfig>(() => {
-    try {
-      const saved = window.localStorage.getItem(CONFIG_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved) as Partial<PortfolioConfig>;
-        return {
-          ...DEFAULT_PORTFOLIO_DATA,
-          ...parsed,
-          plannedSkills:
-            parsed.plannedSkills ?? DEFAULT_PORTFOLIO_DATA.plannedSkills,
-        };
-      }
-    } catch {
-      // Fallback to default config
-    }
-    return DEFAULT_PORTFOLIO_DATA;
-  });
+  const [config, setConfig] = useState<PortfolioConfig>(DEFAULT_PORTFOLIO_DATA);
+  const [isOwner, setIsOwner] = useState(false);
+  const [authLoading, setAuthLoading] = useState(false);
+  const [authError, setAuthError] = useState('');
+  const [saveError, setSaveError] = useState('');
 
   const [showPreloader, setShowPreloader] = useState<boolean>(() => {
     const params = new URLSearchParams(window.location.search);
@@ -121,6 +120,49 @@ export default function App() {
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  // Load published portfolio configuration from Firestore so visitors see owner-published updates
+  useEffect(() => {
+    let active = true;
+    fetchPublishedPortfolio()
+      .then((remote) => {
+        if (!active || !remote) return;
+        setConfig(mergePublishedPortfolioConfig(DEFAULT_PORTFOLIO_DATA, remote));
+      })
+      .catch(() => {
+        // Keep bundled defaults if cloud fetch fails
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Track owner Firebase Authentication state
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        setIsOwner(false);
+        setEditorState({ open: false });
+        setArticleManagerState({ open: false });
+        setPreviewArticle(null);
+        return;
+      }
+      if (isVerifiedOwnerUser(user)) {
+        setIsOwner(true);
+        setAuthError('');
+      } else {
+        setIsOwner(false);
+        setEditorState({ open: false });
+        setArticleManagerState({ open: false });
+        setPreviewArticle(null);
+        setAuthError(
+          `Editing access is restricted to ${OWNER_EMAIL}. Signed out other account.`
+        );
+        void signOutPortfolioOwner();
+      }
+    });
+    return () => unsubscribe();
   }, []);
 
   // Analytics placeholder event on initial visit
@@ -176,23 +218,78 @@ export default function App() {
     }).catch(() => {});
   }, []);
 
-  const handleSaveConfig = (updated: PortfolioConfig) => {
-    setConfig(updated);
+  const handleOwnerSignIn = useCallback(async () => {
+    setAuthLoading(true);
+    setAuthError('');
     try {
-      window.localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(updated));
-    } catch {
-      // Ignore storage access errors
+      const result = await signInPortfolioOwner();
+      if (!result.ok) {
+        setAuthError(result.error);
+      }
+    } finally {
+      setAuthLoading(false);
     }
-  };
+  }, []);
 
-  const handleResetConfig = () => {
+  const handleOwnerSignOut = useCallback(async () => {
+    setEditorState({ open: false });
+    setArticleManagerState({ open: false });
+    setPreviewArticle(null);
+    setSaveError('');
+    await signOutPortfolioOwner();
+    setIsOwner(false);
+  }, []);
+
+  const handleOpenEditor = useCallback(
+    (options?: EditorOpenOptions) => {
+      if (!isOwner) return;
+      setEditorState({ open: true, options });
+    },
+    [isOwner]
+  );
+
+  const handleOpenArticleManager = useCallback(
+    (editPostId?: string | null) => {
+      if (!isOwner) return;
+      setArticleManagerState({ open: true, editPostId });
+    },
+    [isOwner]
+  );
+
+  const handleSaveConfig = useCallback(
+    (updated: PortfolioConfig) => {
+      if (!isOwner) return;
+      const merged = mergePublishedPortfolioConfig(
+        DEFAULT_PORTFOLIO_DATA,
+        updated
+      );
+      setConfig(merged);
+      setSaveError('');
+      void savePublishedPortfolio(merged).catch((error: unknown) => {
+        setSaveError(
+          error instanceof Error && error.message
+            ? error.message
+            : 'Could not save portfolio updates to cloud storage.'
+        );
+      });
+    },
+    [isOwner]
+  );
+
+  const handleResetConfig = useCallback(() => {
+    if (!isOwner) return;
     setConfig(DEFAULT_PORTFOLIO_DATA);
-    try {
-      window.localStorage.removeItem(CONFIG_STORAGE_KEY);
-    } catch {
-      // Ignore storage access errors
-    }
-  };
+    setSaveError('');
+    void savePublishedPortfolio(DEFAULT_PORTFOLIO_DATA).catch(
+      (error: unknown) => {
+        setSaveError(
+          error instanceof Error && error.message
+            ? error.message
+            : 'Could not reset cloud portfolio data.'
+        );
+      }
+    );
+  }, [isOwner]);
 
   const navigateHome = () => {
     setPreviewArticle(null);
@@ -218,13 +315,17 @@ export default function App() {
   };
 
   const matchedArticle = routeState.articleSlug
-    ? config.blogPosts.find((p) => p.slug === routeState.articleSlug) ?? null
+    ? config.blogPosts.find(
+        (p) =>
+          p.slug === routeState.articleSlug &&
+          (isOwner || p.status !== 'draft')
+      ) ?? null
     : null;
 
-  const activeArticle = previewArticle ?? matchedArticle;
+  const activeArticle = (isOwner ? previewArticle : null) ?? matchedArticle;
   const effectiveNotFound =
     routeState.isNotFound ||
-    Boolean(routeState.articleSlug && !matchedArticle && !previewArticle);
+    Boolean(routeState.articleSlug && !matchedArticle && !(isOwner && previewArticle));
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-[#050507] text-slate-900 dark:text-slate-100 transition-colors duration-200">
@@ -245,6 +346,22 @@ export default function App() {
         isNotFound={effectiveNotFound || Boolean(activeArticle)}
       />
 
+      {saveError && isOwner && (
+        <div
+          role="alert"
+          className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-50 rounded-xl border border-rose-500/30 bg-white dark:bg-zinc-900 shadow-lg px-4 py-3 text-xs text-rose-700 dark:text-rose-300 flex items-start justify-between gap-3"
+        >
+          <span>{saveError}</span>
+          <button
+            type="button"
+            onClick={() => setSaveError('')}
+            className="font-semibold underline shrink-0"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       {effectiveNotFound ? (
         <NotFoundPage onBackHome={navigateHome} />
       ) : activeArticle ? (
@@ -252,18 +369,19 @@ export default function App() {
           <ArticlePage
             article={activeArticle}
             allArticles={config.blogPosts}
-            isPreviewMode={Boolean(previewArticle)}
+            isOwner={isOwner}
+            isPreviewMode={Boolean(isOwner && previewArticle)}
             onBackToWriting={backToWritingSection}
             onSelectArticle={openArticlePage}
-            onOpenManager={() =>
-              setArticleManagerState({ open: true, editPostId: activeArticle.id })
-            }
+            onOpenManager={() => handleOpenArticleManager(activeArticle.id)}
             onBackToEditor={() => {
+              if (!isOwner) return;
               const editId = previewArticle?.id ?? null;
               setPreviewArticle(null);
-              setArticleManagerState({ open: true, editPostId: editId });
+              handleOpenArticleManager(editId);
             }}
             onPublishPreview={(draftPost) => {
+              if (!isOwner) return;
               const published: BlogPost = { ...draftPost, status: 'published' };
               const exists = config.blogPosts.some((p) => p.id === published.id);
               const nextPosts = exists
@@ -301,18 +419,18 @@ export default function App() {
           <ExperienceAndEducation
             timeline={config.timeline}
             education={config.education}
-            onOpenEditor={(options) =>
-              setEditorState({ open: true, options })
-            }
+            isOwner={isOwner}
+            onOpenEditor={handleOpenEditor}
           />
           <BlogAndSocialSection
             posts={config.blogPosts}
             socialLinks={config.socialLinks}
             email={config.profile.email}
+            isOwner={isOwner}
             onCopyEmail={handleCopyEmail}
             emailCopied={emailCopied}
             onOpenArticle={openArticlePage}
-            onOpenArticleManager={() => setArticleManagerState({ open: true })}
+            onOpenArticleManager={() => handleOpenArticleManager()}
           />
           <ContactSection
             profile={config.profile}
@@ -327,13 +445,19 @@ export default function App() {
       <Footer
         profile={config.profile}
         socialLinks={config.socialLinks}
-        onOpenEditor={() => setEditorState({ open: true })}
+        isOwner={isOwner}
+        authLoading={authLoading}
+        authError={authError}
+        onOwnerSignIn={() => void handleOwnerSignIn()}
+        onOwnerSignOut={() => void handleOwnerSignOut()}
+        onClearAuthError={() => setAuthError('')}
+        onOpenEditor={() => handleOpenEditor()}
         onDownloadResume={handleDownloadResume}
       />
 
       <FloatingUtilityDock theme={theme} onToggleTheme={toggleTheme} />
 
-      {editorState.open && (
+      {isOwner && editorState.open && (
         <PortfolioEditorModal
           config={config}
           initialTab={editorState.options?.tab}
@@ -344,7 +468,7 @@ export default function App() {
         />
       )}
 
-      {articleManagerState.open && (
+      {isOwner && articleManagerState.open && (
         <ArticleManagerModal
           posts={config.blogPosts}
           initialEditPostId={articleManagerState.editPostId}
@@ -352,6 +476,7 @@ export default function App() {
             handleSaveConfig({ ...config, blogPosts: updatedPosts })
           }
           onPreviewArticle={(draftPost) => {
+            if (!isOwner) return;
             setArticleManagerState({ open: false });
             setPreviewArticle(draftPost);
             window.scrollTo({ top: 0, behavior: 'smooth' });

@@ -1,0 +1,78 @@
+{
+  "entities": {
+    "PortfolioConfig": {
+      "title": "PortfolioConfig",
+      "description": "Public portfolio configuration document managed exclusively by the verified portfolio owner.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the verified portfolio owner."
+        },
+        "profile": {
+          "type": "object",
+          "description": "Owner profile, bio, roles, and focus highlights."
+        },
+        "skillCategories": {
+          "type": "array",
+          "description": "Currently used skill groups with realistic learning progress."
+        },
+        "plannedSkills": {
+          "type": "array",
+          "description": "Future roadmap technologies planned to learn."
+        },
+        "projects": {
+          "type": "array",
+          "description": "Portfolio projects with status, visibility, and repository links."
+        },
+        "timeline": {
+          "type": "array",
+          "description": "Grouped experience, internship, hackathon, certification, academic, and open source entries."
+        },
+        "education": {
+          "type": "array",
+          "description": "Academic degree and college entries."
+        },
+        "socialLinks": {
+          "type": "array",
+          "description": "Verified social, coding, and direct contact links."
+        },
+        "blogPosts": {
+          "type": "array",
+          "description": "Technical writing articles and optional drafts."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "ownerUid",
+        "profile",
+        "skillCategories",
+        "plannedSkills",
+        "projects",
+        "timeline",
+        "education",
+        "socialLinks",
+        "blogPosts",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/portfolio/{docId}": {
+      "schema": { "$ref": "#/entities/PortfolioConfig" },
+      "description": "Singleton public portfolio configuration (`main`) readable by visitors via single-document get and writable exclusively by verified owner Sangamesh M Kuri."
+    }
+  }
+}

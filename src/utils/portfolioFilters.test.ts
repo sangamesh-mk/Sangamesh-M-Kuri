@@ -8,6 +8,7 @@ import {
   filterBlogPosts,
   filterProjects,
   getRelatedArticles,
+  groupTimelineByCategory,
   slugifyTitle,
 } from './portfolioFilters';
 
@@ -379,4 +380,32 @@ test('Technical Writing includes all 6 real project & journey articles and artic
   assert.equal(sanitizeArticleCoverUrl('data:image/svg+xml;base64,PHN2Zz4='), '');
   assert.equal(sanitizeArticleCoverUrl('data:text/html;base64,PHNjcmlwdD4='), '');
 });
+
+test('groupTimelineByCategory consolidates all entries for each field into one box per category', () => {
+  const allGroups = groupTimelineByCategory(DEFAULT_PORTFOLIO_DATA.timeline, 'All');
+  assert.deepEqual(
+    allGroups.map((g) => g.category),
+    ['Experience', 'Internship', 'Hackathon', 'Certification', 'Academic', 'Open Source']
+  );
+
+  const byCategory = new Map(allGroups.map((g) => [g.category, g]));
+  assert.equal(byCategory.get('Experience')?.entries.length, 3);
+  assert.equal(byCategory.get('Internship')?.entries.length, 0);
+  assert.equal(byCategory.get('Hackathon')?.entries.length, 3);
+  assert.equal(byCategory.get('Certification')?.entries.length, 0);
+  assert.equal(byCategory.get('Academic')?.entries.length, 1);
+  assert.equal(byCategory.get('Open Source')?.entries.length, 3);
+
+  const hackathonOnly = groupTimelineByCategory(
+    DEFAULT_PORTFOLIO_DATA.timeline,
+    'Hackathon'
+  );
+  assert.equal(hackathonOnly.length, 1);
+  assert.equal(hackathonOnly[0].category, 'Hackathon');
+  assert.deepEqual(
+    hackathonOnly[0].entries.map((e) => e.id),
+    ['hack-sjcit-24h', 'hack-sjcit-5h', 'hack-sjbit-expo']
+  );
+});
+
 
