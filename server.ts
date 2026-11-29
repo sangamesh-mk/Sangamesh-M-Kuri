@@ -3,6 +3,10 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
+import {
+  deliverContactInquiry,
+  validateContactPayload,
+} from './server/contactDelivery.ts';
 
 dotenv.config();
 
@@ -29,8 +33,33 @@ const analyticsCounts: Record<string, number> = {
 const RATE_WINDOW_MS = 15 * 60 * 1000;
 const MAX_REQUESTS_PER_WINDOW = 5;
 
-function validateEmail(email: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+function persistSubmissionLocally(entry: ContactSubmission) {
+  try {
+    const dataDir = path.resolve(__dirname, '.data');
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, { recursive: true });
+    }
+    const logFile = path.resolve(dataDir, 'contact-inquiries.json');
+    if (!logFile.startsWith(dataDir + path.sep)) return;
+    let existing: ContactSubmission[] = [];
+    if (fs.existsSync(logFile)) {
+      try {
+        const parsed = JSON.parse(fs.readFileSync(logFile, 'utf8'));
+        if (Array.isArray(parsed)) {
+          existing = parsed as ContactSubmission[];
+        }
+      } catch {
+        existing = [];
+      }
+    }
+    existing.push(entry);
+    if (existing.length > 200) {
+      existing = existing.slice(-200);
+    }
+    fs.writeFileSync(logFile, JSON.stringify(existing, null, 2), 'utf8');
+  } catch {
+    // Ignore read-only filesystem errors
+  }
 }
 
 function getClientIp(req: express.Request): string {
@@ -67,19 +96,7 @@ async function startServer() {
     res.json({ status: 'ok', timestamp: new Date().toISOString() });
   });
 
-  app.post('/api/contact', (req, res) => {
-    const body = req.body as Record<string, unknown> | undefined;
-    if (!body || typeof body !== 'object') {
-      res.status(400).json({ error: 'Invalid request body.' });
-      return;
-    }
-
-    // Honeypot anti-spam field: must remain empty
-    if (typeof body.website === 'string' && body.website.trim().length > 0) {
-      res.status(400).json({ error: 'Spam check failed.' });
-      return;
-    }
-
+  app.post('/api/contact', async (req, res) => {
     const clientIp = getClientIp(req);
     if (isRateLimited(clientIp)) {
       res.status(429).json({
@@ -88,39 +105,21 @@ async function startServer() {
       return;
     }
 
-    const name = typeof body.name === 'string' ? body.name.trim() : '';
-    const email = typeof body.email === 'string' ? body.email.trim() : '';
-    const subject = typeof body.subject === 'string' ? body.subject.trim() : '';
-    const message = typeof body.message === 'string' ? body.message.trim() : '';
-
-    const fieldErrors: Record<string, string> = {};
-    if (name.length < 2 || name.length > 100) {
-      fieldErrors.name = 'Please enter your name (2–100 characters).';
-    }
-    if (!validateEmail(email) || email.length > 150) {
-      fieldErrors.email = 'Please provide a valid email address.';
-    }
-    if (subject.length < 3 || subject.length > 150) {
-      fieldErrors.subject = 'Please add a clear subject (3–150 characters).';
-    }
-    if (message.length < 10 || message.length > 3000) {
-      fieldErrors.message = 'Message must be between 10 and 3000 characters.';
-    }
-
-    if (Object.keys(fieldErrors).length > 0) {
+    const validation = validateContactPayload(req.body);
+    if (!validation.ok || !validation.data) {
       res.status(400).json({
-        error: 'Please review the highlighted form fields.',
-        fieldErrors,
+        error: validation.error || 'Please review the highlighted form fields.',
+        fieldErrors: validation.fieldErrors,
       });
       return;
     }
 
     const entry: ContactSubmission = {
       id: `msg_${Date.now().toString(36)}`,
-      name,
-      email,
-      subject,
-      message,
+      name: validation.data.name,
+      email: validation.data.email,
+      subject: validation.data.subject,
+      message: validation.data.message,
       receivedAt: new Date().toISOString(),
     };
 
@@ -128,12 +127,38 @@ async function startServer() {
     if (submissions.length > 100) {
       submissions.shift();
     }
+    persistSubmissionLocally(entry);
+
+    const requestOrigin =
+      typeof req.headers.origin === 'string'
+        ? req.headers.origin
+        : typeof req.headers.referer === 'string'
+          ? req.headers.referer
+          : process.env.APP_URL || '';
+
+    const delivery = await deliverContactInquiry(validation.data, {
+      requestOrigin,
+    });
+
+    if (!delivery.delivered) {
+      res.status(delivery.statusCode).json({
+        ok: false,
+        delivered: false,
+        id: entry.id,
+        provider: delivery.provider,
+        activationRequired: delivery.activationRequired ?? false,
+        error: delivery.error,
+      });
+      return;
+    }
 
     res.status(201).json({
       ok: true,
+      delivered: true,
       id: entry.id,
+      provider: delivery.provider,
       receivedAt: entry.receivedAt,
-      message: 'Thanks for reaching out. Your inquiry has been received.',
+      message: delivery.message,
     });
   });
 

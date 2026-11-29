@@ -9,6 +9,11 @@ import {
   CENTRALIZED_SOCIAL_LINKS,
   SOCIAL_LINKS_CONFIG,
 } from '../data/socialLinks';
+import {
+  deliverContactInquiry,
+  isSafeWebhookUrl,
+  validateContactPayload,
+} from '../../server/contactDelivery';
 
 test('validateContactForm rejects empty or invalid fields', () => {
   const res = validateContactForm({
@@ -131,4 +136,43 @@ test('SOCIAL_LINKS_CONFIG stores verified profile URLs and hides unavailable acc
     ['Code & Build', 'Competitive Programming', 'Social & Direct']
   );
 });
+
+test('server contactDelivery validates payloads, strips header line breaks, blocks unsafe webhooks, and avoids fake delivery success', async () => {
+  const valid = validateContactPayload({
+    name: 'Alex\r\nSharma',
+    email: 'alex@company.com',
+    subject: 'Internship\nInquiry',
+    message: 'Interested in collaborating on your Python AI agent project.',
+    website: '',
+  });
+  assert.equal(valid.ok, true);
+  assert.equal(valid.data?.name, 'Alex Sharma');
+  assert.equal(valid.data?.subject, 'Internship Inquiry');
+
+  assert.equal(isSafeWebhookUrl('https://hooks.example.com/abc'), true);
+  assert.equal(isSafeWebhookUrl('http://hooks.example.com/abc'), false);
+  assert.equal(isSafeWebhookUrl('https://127.0.0.1/hook'), false);
+  assert.equal(isSafeWebhookUrl('https://169.254.169.254/latest'), false);
+  assert.equal(isSafeWebhookUrl('https://10.0.0.5/hook'), false);
+
+  const prevResend = process.env.RESEND_API_KEY;
+  const prevWeb3 = process.env.WEB3FORMS_ACCESS_KEY;
+  const prevHook = process.env.CONTACT_WEBHOOK_URL;
+  delete process.env.RESEND_API_KEY;
+  delete process.env.WEB3FORMS_ACCESS_KEY;
+  delete process.env.CONTACT_WEBHOOK_URL;
+
+  try {
+    const res = await deliverContactInquiry(valid.data!, {
+      requestOrigin: 'http://localhost:3000',
+    });
+    assert.equal(res.delivered, false);
+    assert.equal(res.statusCode, 503);
+  } finally {
+    if (prevResend !== undefined) process.env.RESEND_API_KEY = prevResend;
+    if (prevWeb3 !== undefined) process.env.WEB3FORMS_ACCESS_KEY = prevWeb3;
+    if (prevHook !== undefined) process.env.CONTACT_WEBHOOK_URL = prevHook;
+  }
+});
+
 

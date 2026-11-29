@@ -12,6 +12,7 @@ import {
 import type { ProfileData, SocialLinkItem } from '../types/portfolio';
 import {
   isAvailableSocialLink,
+  isValidEmail,
   sanitizeExternalUrl,
   validateContactForm,
   type ContactFormPayload,
@@ -46,15 +47,29 @@ export function ContactSection({
   );
   const [serverMessage, setServerMessage] = useState('');
 
+  const [fallbackMailtoUrl, setFallbackMailtoUrl] = useState('');
+
   const quickLinks = socialLinks.filter(
     (l) =>
       isAvailableSocialLink(l) &&
       ['linkedin', 'github', 'whatsapp'].includes(l.id)
   );
 
+  const buildPrefilledMailto = (payload: ContactFormPayload): string => {
+    const safeRecipient = isValidEmail(profile.email)
+      ? profile.email.trim()
+      : 'sangameshmkuri94@gmail.com';
+    const mailSubject = encodeURIComponent(`[Portfolio] ${payload.subject.trim()}`);
+    const mailBody = encodeURIComponent(
+      `Name: ${payload.name.trim()}\nEmail: ${payload.email.trim()}\n\n${payload.message.trim()}`
+    );
+    return `mailto:${safeRecipient}?subject=${mailSubject}&body=${mailBody}`;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setServerMessage('');
+    setFallbackMailtoUrl('');
 
     const validation = validateContactForm(form);
     if (!validation.valid) {
@@ -73,39 +88,114 @@ export function ContactSection({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       });
-      const data = (await response.json()) as {
+      const data = (await response.json().catch(() => ({}))) as {
         ok?: boolean;
+        delivered?: boolean;
+        activationRequired?: boolean;
         error?: string;
         message?: string;
         fieldErrors?: Partial<Record<keyof ContactFormPayload, string>>;
       };
 
-      if (!response.ok || !data.ok) {
+      if (response.ok && data.ok && data.delivered) {
+        setStatus('success');
+        setServerMessage(
+          data.message ||
+            `Your message has been delivered to ${profile.email}.`
+        );
+        setForm({
+          name: '',
+          email: '',
+          subject: '',
+          message: '',
+          website: '',
+        });
+        return;
+      }
+
+      if (response.status === 400 || response.status === 429) {
         setStatus('error');
         if (data.fieldErrors) {
           setFieldErrors(data.fieldErrors);
         }
         setServerMessage(
-          data.error || 'Unable to send your message right now. Please try email directly.'
+          data.error || 'Unable to submit your message. Please check the fields.'
         );
         return;
       }
 
-      setStatus('success');
+      // If no server email provider is configured yet (503) or static 404,
+      // try direct browser FormSubmit AJAX relay on public HTTPS hosts.
+      const isPublicOrigin =
+        typeof window !== 'undefined' &&
+        window.location.protocol === 'https:' &&
+        !window.location.hostname.includes('localhost');
+
+      if (isPublicOrigin && isValidEmail(profile.email)) {
+        try {
+          const fsRes = await fetch(
+            `https://formsubmit.co/ajax/${encodeURIComponent(profile.email.trim())}`,
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Accept: 'application/json',
+              },
+              body: JSON.stringify({
+                name: form.name.trim(),
+                email: form.email.trim(),
+                _replyto: form.email.trim(),
+                _subject: `[Portfolio Inquiry] ${form.subject.trim()}`,
+                message: form.message.trim(),
+                _template: 'table',
+              }),
+            }
+          );
+          const fsData = (await fsRes.json().catch(() => ({}))) as {
+            success?: boolean | string;
+            message?: string;
+          };
+          if (
+            fsRes.ok &&
+            (fsData.success === true || fsData.success === 'true')
+          ) {
+            setStatus('success');
+            setServerMessage(
+              `Your message has been sent to ${profile.email}.`
+            );
+            setForm({
+              name: '',
+              email: '',
+              subject: '',
+              message: '',
+              website: '',
+            });
+            return;
+          }
+          if ((fsData.message || '').toLowerCase().includes('activation')) {
+            setStatus('error');
+            setFallbackMailtoUrl(buildPrefilledMailto(form));
+            setServerMessage(
+              `One-time FormSubmit activation is pending for ${profile.email} (check Gmail inbox/spam for the confirmation link), or send directly using the Email App button below.`
+            );
+            return;
+          }
+        } catch {
+          // Fall through to mailto fallback message below
+        }
+      }
+
+      setStatus('error');
+      setFallbackMailtoUrl(buildPrefilledMailto(form));
       setServerMessage(
-        data.message || 'Your message has been delivered. Thank you for reaching out.'
+        data.error ||
+          `Direct inbox forwarding is not active yet. Use the button below to send your message straight to ${profile.email} from your email app.`
       );
-      setForm({
-        name: '',
-        email: '',
-        subject: '',
-        message: '',
-        website: '',
-      });
     } catch {
       setStatus('error');
+      setFallbackMailtoUrl(buildPrefilledMailto(form));
       setServerMessage(
-        'Network error while sending message. Please use the direct email link.'
+        `Network error while sending message. Use the button below to send straight to ${profile.email} from your email app.`
       );
     }
   };
@@ -357,10 +447,23 @@ export function ContactSection({
               {status === 'error' && serverMessage && (
                 <div
                   role="alert"
-                  className="rounded-lg border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 p-3.5 flex items-center gap-2.5 text-sm text-rose-800 dark:text-rose-300"
+                  className="rounded-lg border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 p-3.5 space-y-2.5 text-sm text-rose-800 dark:text-rose-300"
                 >
-                  <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>{serverMessage}</span>
+                  <div className="flex items-start gap-2.5">
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>{serverMessage}</span>
+                  </div>
+                  {fallbackMailtoUrl && (
+                    <div>
+                      <a
+                        href={fallbackMailtoUrl}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold transition-colors"
+                      >
+                        <Send className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Open in Email App ({profile.email})</span>
+                      </a>
+                    </div>
+                  )}
                 </div>
               )}
 
