@@ -27,6 +27,13 @@ export function isValidEmailAddress(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
 }
 
+export function isValidPhoneContact(phone: string): boolean {
+  const cleaned = phone.trim();
+  if (!/^[+\d\s()-]{7,20}$/.test(cleaned)) return false;
+  const digits = cleaned.replace(/\D/g, '');
+  return digits.length >= 7 && digits.length <= 15;
+}
+
 function stripHeaderLineBreaks(value: string): string {
   return value.replace(/[\r\n]+/g, ' ').trim();
 }
@@ -42,6 +49,7 @@ export function validateContactPayload(body: unknown): ContactValidationOutcome 
     return { ok: false, error: 'Spam check failed.' };
   }
 
+  const allowPhoneReply = record.allowPhoneReply === true;
   const name = typeof record.name === 'string' ? stripHeaderLineBreaks(record.name) : '';
   const email = typeof record.email === 'string' ? stripHeaderLineBreaks(record.email) : '';
   const subject =
@@ -52,14 +60,18 @@ export function validateContactPayload(body: unknown): ContactValidationOutcome 
   if (name.length < 2 || name.length > 100) {
     fieldErrors.name = 'Please enter your name (2–100 characters).';
   }
-  if (!isValidEmailAddress(email) || email.length > 150) {
-    fieldErrors.email = 'Please provide a valid email address.';
+  const hasValidEmail = isValidEmailAddress(email) && email.length <= 150;
+  const hasValidPhone = allowPhoneReply && isValidPhoneContact(email);
+  if (!hasValidEmail && !hasValidPhone) {
+    fieldErrors.email = allowPhoneReply
+      ? 'Please provide a valid email address or WhatsApp/phone number.'
+      : 'Please provide a valid email address.';
   }
   if (subject.length < 3 || subject.length > 150) {
     fieldErrors.subject = 'Please add a clear subject (3–150 characters).';
   }
-  if (message.length < 10 || message.length > 3000) {
-    fieldErrors.message = 'Message must be between 10 and 3000 characters.';
+  if (message.length < 10 || message.length > 4000) {
+    fieldErrors.message = 'Message must be between 10 and 4000 characters.';
   }
 
   if (Object.keys(fieldErrors).length > 0) {
@@ -107,6 +119,7 @@ export async function deliverContactInquiry(
   const recipientEmail = isValidEmailAddress(envTo)
     ? envTo
     : DEFAULT_RECIPIENT_EMAIL;
+  const hasEmailReply = isValidEmailAddress(input.email);
 
   const resendApiKey = (process.env.RESEND_API_KEY || '').trim();
   if (resendApiKey) {
@@ -124,13 +137,13 @@ export async function deliverContactInquiry(
         body: JSON.stringify({
           from: fromEmail,
           to: [recipientEmail],
-          reply_to: input.email,
+          ...(hasEmailReply ? { reply_to: input.email } : {}),
           subject: `[Portfolio Inquiry] ${input.subject}`,
           text: [
             `New message from your portfolio contact form:`,
             ``,
             `Name: ${input.name}`,
-            `Reply-To Email: ${input.email}`,
+            `Reply Contact: ${input.email}`,
             `Subject: ${input.subject}`,
             ``,
             `Message:`,

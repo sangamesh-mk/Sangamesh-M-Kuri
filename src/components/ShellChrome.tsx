@@ -8,6 +8,7 @@ interface ShellChromeProps {
   theme: ThemeMode;
   onToggleTheme: () => void;
   onNavigateHome: () => void;
+  onOpenHireMe: () => void;
   isNotFound: boolean;
 }
 
@@ -15,6 +16,7 @@ const NAV_ITEMS = [
   { label: 'About', href: '#about' },
   { label: 'Skills', href: '#skills' },
   { label: 'Projects', href: '#projects' },
+  { label: 'Services', href: '#services' },
   { label: 'Experience', href: '#experience' },
   { label: 'Writing', href: '#writing' },
 ];
@@ -155,6 +157,7 @@ export function TopHeader({
   theme,
   onToggleTheme,
   onNavigateHome,
+  onOpenHireMe,
   isNotFound,
 }: ShellChromeProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -186,10 +189,10 @@ export function TopHeader({
           {brandName}
         </a>
 
-        {/* Zone 2: 5 concise single-line text nav links */}
+        {/* Zone 2: Concise single-line text nav links */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600 dark:text-slate-300"
+          className="hidden md:flex items-center gap-5 lg:gap-7 text-sm font-medium text-slate-600 dark:text-slate-300"
         >
           {NAV_ITEMS.map((item) => (
             <a
@@ -203,15 +206,15 @@ export function TopHeader({
           ))}
         </nav>
 
-        {/* Zone 3: 1 Primary CTA (+ Mobile Hamburger on small viewports) */}
+        {/* Zone 3: Primary CTA button (+ Mobile Hamburger on small viewports) */}
         <div className="flex items-center gap-3 shrink-0">
-          <a
-            href="#contact"
-            onClick={() => handleLinkClick('#contact')}
+          <button
+            type="button"
+            onClick={onOpenHireMe}
             className="hidden md:inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#050507]"
           >
-            Contact Me
-          </a>
+            Hire Me
+          </button>
 
           <button
             type="button"
@@ -249,10 +252,20 @@ export function TopHeader({
               <a
                 href="#contact"
                 onClick={() => handleLinkClick('#contact')}
+                className="py-3 px-3 rounded-lg text-base font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-zinc-800/70 transition-colors"
+              >
+                Contact
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  onOpenHireMe();
+                }}
                 className="mt-2 py-3 px-4 rounded-lg text-center text-base font-medium text-white bg-blue-600 hover:bg-blue-700 transition-colors"
               >
-                Contact Me
-              </a>
+                Hire Me
+              </button>
               <button
                 type="button"
                 onClick={onToggleTheme}

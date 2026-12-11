@@ -92,6 +92,12 @@ export function Footer({
                 Projects
               </a>
               <a
+                href="#services"
+                className="hover:text-slate-900 dark:hover:text-white transition-colors"
+              >
+                Services
+              </a>
+              <a
                 href="#writing"
                 className="hover:text-slate-900 dark:hover:text-white transition-colors"
               >

@@ -280,14 +280,14 @@ export function ExperienceAndEducation({
                   </div>
                 ))}
 
-              <div className="space-y-0.5 text-xs">
+              <div className="space-y-0.5 text-xs min-w-0 flex-1">
                 {item.credentialId && (
-                  <p className="text-slate-600 dark:text-slate-300 font-mono">
+                  <p className="text-slate-600 dark:text-slate-300 font-mono truncate">
                     Credential ID: {item.credentialId}
                   </p>
                 )}
                 {item.certificateFile?.fileName && (
-                  <p className="text-slate-500 dark:text-slate-400 truncate max-w-[240px]">
+                  <p className="text-slate-500 dark:text-slate-400 truncate max-w-full">
                     File: {item.certificateFile.fileName}
                   </p>
                 )}

@@ -9,7 +9,13 @@ import {
   signInPortfolioOwner,
   signOutPortfolioOwner,
 } from './firebase';
-import type { BlogPost, PortfolioConfig, ThemeMode } from './types/portfolio';
+import type {
+  BlogPost,
+  PaidServiceId,
+  PortfolioConfig,
+  ServiceOffering,
+  ThemeMode,
+} from './types/portfolio';
 import {
   OWNER_EMAIL,
   isVerifiedOwnerUser,
@@ -27,6 +33,12 @@ import { HeroSection } from './components/HeroSection';
 import { AboutSection } from './components/AboutSection';
 import { SkillsSection } from './components/SkillsSection';
 import { ProjectsSection } from './components/ProjectsSection';
+import { ServicesSection } from './components/ServicesSection';
+import {
+  FreeConsultationModal,
+  ProjectInquiryModal,
+  ServiceDetailsModal,
+} from './components/ServiceModals';
 import {
   ExperienceAndEducation,
   type EditorOpenOptions,
@@ -96,6 +108,13 @@ export default function App() {
     editPostId?: string | null;
   }>({ open: false });
   const [previewArticle, setPreviewArticle] = useState<BlogPost | null>(null);
+  const [activeServiceDetails, setActiveServiceDetails] =
+    useState<ServiceOffering | null>(null);
+  const [projectInquiryModal, setProjectInquiryModal] = useState<{
+    open: boolean;
+    serviceId: PaidServiceId;
+  }>({ open: false, serviceId: 'website-design-development' });
+  const [consultationModalOpen, setConsultationModalOpen] = useState(false);
 
   // Sync Tailwind dark class on <html>
   useEffect(() => {
@@ -343,6 +362,12 @@ export default function App() {
         theme={theme}
         onToggleTheme={toggleTheme}
         onNavigateHome={navigateHome}
+        onOpenHireMe={() =>
+          setProjectInquiryModal({
+            open: true,
+            serviceId: 'website-design-development',
+          })
+        }
         isNotFound={effectiveNotFound || Boolean(activeArticle)}
       />
 
@@ -416,6 +441,19 @@ export default function App() {
             projects={config.projects}
             onTrackProjectView={trackProjectView}
           />
+          <ServicesSection
+            onViewDetails={(service) => setActiveServiceDetails(service)}
+            onSelectPaidService={(serviceId) =>
+              setProjectInquiryModal({ open: true, serviceId })
+            }
+            onOpenFreeConsultation={() => setConsultationModalOpen(true)}
+            onStartProject={() =>
+              setProjectInquiryModal({
+                open: true,
+                serviceId: 'website-design-development',
+              })
+            }
+          />
           <ExperienceAndEducation
             timeline={config.timeline}
             education={config.education}
@@ -482,6 +520,44 @@ export default function App() {
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
           onClose={() => setArticleManagerState({ open: false })}
+        />
+      )}
+
+      {activeServiceDetails && (
+        <ServiceDetailsModal
+          service={activeServiceDetails}
+          onClose={() => setActiveServiceDetails(null)}
+          onHireService={(serviceId) => {
+            setActiveServiceDetails(null);
+            setProjectInquiryModal({ open: true, serviceId });
+          }}
+          onOpenConsultation={() => {
+            setActiveServiceDetails(null);
+            setConsultationModalOpen(true);
+          }}
+        />
+      )}
+
+      {projectInquiryModal.open && (
+        <ProjectInquiryModal
+          initialServiceId={projectInquiryModal.serviceId}
+          recipientEmail={config.profile.email}
+          socialLinks={config.socialLinks}
+          onClose={() =>
+            setProjectInquiryModal((prev) => ({ ...prev, open: false }))
+          }
+          onSwitchToFreeConsultation={() => {
+            setProjectInquiryModal((prev) => ({ ...prev, open: false }));
+            setConsultationModalOpen(true);
+          }}
+        />
+      )}
+
+      {consultationModalOpen && (
+        <FreeConsultationModal
+          recipientEmail={config.profile.email}
+          socialLinks={config.socialLinks}
+          onClose={() => setConsultationModalOpen(false)}
         />
       )}
     </div>

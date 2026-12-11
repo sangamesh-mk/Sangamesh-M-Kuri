@@ -195,3 +195,67 @@ export interface PortfolioConfig {
   socialLinks: SocialLinkItem[];
   blogPosts: BlogPost[];
 }
+
+export type PaidServiceId =
+  | 'website-design-development'
+  | 'android-app-development'
+  | 'ai-tools-agents';
+
+export type ServiceId = PaidServiceId | 'free-consultation-guidance';
+
+export type GuidanceTopic =
+  | 'Website Development'
+  | 'Android App Development'
+  | 'AI Tools & AI Agents'
+  | 'General Technology Guidance'
+  | 'Other';
+
+export interface ServiceOffering {
+  id: ServiceId;
+  code: string;
+  title: string;
+  tagline: string;
+  shortDescription: string;
+  fullDescription: string;
+  startingPrice: string;
+  isFree?: boolean;
+  features: string[];
+  technologies: string[];
+  deliverables: string[];
+  processSummary: string[];
+  estimatedTimeline: string;
+  scopeNote?: string;
+}
+
+export interface WorkingProcessStep {
+  stepNumber: string;
+  title: string;
+  description: string;
+}
+
+export interface WhyChooseMeItem {
+  id: string;
+  title: string;
+  description: string;
+}
+
+export interface ProjectInquiryPayload {
+  fullName: string;
+  email: string;
+  phone: string;
+  serviceId: PaidServiceId;
+  projectTitle: string;
+  requirements: string;
+  budget: string;
+  timeline: string;
+  additionalInfo: string;
+  website?: string;
+}
+
+export interface FreeConsultationPayload {
+  fullName: string;
+  contact: string;
+  ideaQuestion: string;
+  guidanceType: GuidanceTopic;
+  website?: string;
+}
