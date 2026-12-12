@@ -21,7 +21,7 @@
         },
         "plannedSkills": {
           "type": "array",
-          "description": "Future roadmap technologies planned to learn."
+          "description": "Legacy optional roadmap technologies field."
         },
         "projects": {
           "type": "array",
@@ -67,12 +67,87 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "VisitorStats": {
+      "title": "VisitorStats",
+      "description": "Public aggregate portfolio visit counters (`analytics/profile_visits`) updated atomically per valid visit.",
+      "type": "object",
+      "properties": {
+        "totalVisits": {
+          "type": "integer",
+          "description": "Total valid profile visits across all visitors."
+        },
+        "uniqueVisitors": {
+          "type": "integer",
+          "description": "Count of distinct anonymous visitor records."
+        },
+        "lastVisitorId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Anonymous visitor identifier referenced atomically to verify unique visitor increments."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest recorded visit."
+        }
+      },
+      "required": [
+        "totalVisits",
+        "uniqueVisitors",
+        "lastVisitorId",
+        "updatedAt"
+      ]
+    },
+    "VisitorRecord": {
+      "title": "VisitorRecord",
+      "description": "Privacy-conscious anonymous visitor session record storing only random visitor ID, visit count, and timestamps (zero PII).",
+      "type": "object",
+      "properties": {
+        "visitorId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Anonymous browser-generated visitor identifier."
+        },
+        "visitCount": {
+          "type": "integer",
+          "description": "Number of sessions recorded for this anonymous visitor."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "First visit server timestamp."
+        },
+        "lastSeenAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Most recent visit server timestamp."
+        }
+      },
+      "required": [
+        "visitorId",
+        "visitCount",
+        "createdAt",
+        "lastSeenAt"
+      ]
     }
   },
   "firestore": {
     "/portfolio/{docId}": {
       "schema": { "$ref": "#/entities/PortfolioConfig" },
       "description": "Singleton public portfolio configuration (`main`) readable by visitors via single-document get and writable exclusively by verified owner Sangamesh M Kuri."
+    },
+    "/analytics/{docId}": {
+      "schema": { "$ref": "#/entities/VisitorStats" },
+      "description": "Singleton aggregate visitor counter (`profile_visits`) readable publicly via single-document get and incremented atomically by +1 per visit."
+    },
+    "/analytics_visitors/{visitorId}": {
+      "schema": { "$ref": "#/entities/VisitorRecord" },
+      "description": "Per-visitor anonymous dedupe record checked atomically via get/create/update without listing or PII."
     }
   }
 }

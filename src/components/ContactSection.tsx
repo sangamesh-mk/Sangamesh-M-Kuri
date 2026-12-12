@@ -17,6 +17,7 @@ import {
   validateContactForm,
   type ContactFormPayload,
 } from '../utils/contactValidation';
+import { UPDATED_RESUME_PDF_PATH } from '../utils/pdfGenerator';
 import { SocialPlatformIcon } from './SocialIcons';
 
 export function ContactSection({
@@ -203,56 +204,65 @@ export function ContactSection({
   return (
     <section
       id="contact"
-      className="py-20 lg:py-24 bg-slate-100/50 dark:bg-[#08090E]"
+      className="py-20 lg:py-24 bg-surface theme-transition"
     >
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
           {/* Left Column: Resume & Direct Contact */}
           <div className="lg:col-span-5 space-y-6">
             <div className="space-y-3">
-              <p className="text-xs font-semibold tracking-wider text-blue-600 dark:text-blue-400">
+              <p className="text-xs font-semibold tracking-wider text-brand">
                 Resume &amp; Contact
               </p>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-950 dark:text-white text-balance">
+              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink text-balance">
                 Let&apos;s build something meaningful together
               </h2>
-              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+              <p className="text-sm sm:text-base text-ink-muted leading-relaxed">
                 Open to software engineering internships, AI builder collaborations,
                 and product discussions.
               </p>
             </div>
 
             {/* Downloadable PDF Resume Card */}
-            <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#0D1017] p-6 space-y-4">
+            <div className="surface-card-elevated rounded-2xl p-6 space-y-4">
               <div className="space-y-1">
-                <h3 className="font-display text-lg font-semibold text-slate-950 dark:text-white">
+                <h3 className="font-display text-lg font-semibold text-ink">
                   Curriculum Vitae (PDF)
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                <p className="text-xs text-ink-muted leading-relaxed">
                   Structured overview covering B.Tech CSE coursework, technical
                   skills, and flagship software &amp; AI projects.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={onDownloadResume}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors"
-              >
-                <Download className="w-4 h-4" aria-hidden="true" />
-                <span>Download PDF Resume</span>
-              </button>
+              <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={onDownloadResume}
+                  className="btn-primary flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-semibold whitespace-nowrap"
+                >
+                  <Download className="w-4 h-4" aria-hidden="true" />
+                  <span>Download PDF Resume</span>
+                </button>
+                <a
+                  href={UPDATED_RESUME_PDF_PATH}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-secondary inline-flex items-center justify-center gap-1.5 px-4 py-3 text-sm font-semibold whitespace-nowrap"
+                >
+                  <span>View PDF</span>
+                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
+              </div>
             </div>
 
             {/* Direct Contact Links */}
-            <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#0D1017] p-6 space-y-4">
-              <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-zinc-800">
+            <div className="surface-card-elevated rounded-2xl p-6 space-y-4">
+              <div className="flex items-center justify-between gap-3 pb-3 border-b border-line">
                 <div className="min-w-0">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Direct Email
-                  </p>
+                  <p className="text-xs text-ink-muted">Direct Email</p>
                   <a
                     href={`mailto:${profile.email}`}
-                    className="text-sm font-semibold text-slate-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 truncate block"
+                    className="text-sm font-semibold text-ink hover:text-brand-hover truncate block transition-colors"
                   >
                     {profile.email}
                   </a>
@@ -261,16 +271,16 @@ export function ContactSection({
                   type="button"
                   onClick={onCopyEmail}
                   aria-label={`Copy ${profile.email} to clipboard`}
-                  className="px-3 py-1.5 rounded-md border border-slate-200 dark:border-zinc-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:border-blue-500 inline-flex items-center gap-1.5 shrink-0"
+                  className="btn-secondary px-3 py-1.5 text-xs font-medium inline-flex items-center gap-1.5 shrink-0"
                 >
                   {emailCopied ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-emerald-500" aria-hidden="true" />
+                      <Check className="w-3.5 h-3.5 text-success" aria-hidden="true" />
                       <span>Copied</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                      <Copy className="w-3.5 h-3.5 text-brand" aria-hidden="true" />
                       <span>Copy</span>
                     </>
                   )}
@@ -284,13 +294,16 @@ export function ContactSection({
                     href={sanitizeExternalUrl(item.url)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between gap-3 py-2 text-sm text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                    className="flex items-center justify-between gap-3 py-2 text-sm text-ink hover:text-brand-hover transition-colors"
                   >
                     <span className="inline-flex items-center gap-2.5 font-medium">
-                      <SocialPlatformIcon id={item.id} className="w-4 h-4" />
+                      <SocialPlatformIcon
+                        id={item.id}
+                        className="w-4 h-4 text-brand"
+                      />
                       <span>{item.name}</span>
                     </span>
-                    <span className="inline-flex items-center gap-1 text-xs text-slate-500 dark:text-slate-400">
+                    <span className="inline-flex items-center gap-1 text-xs text-ink-muted">
                       <span>{item.handle}</span>
                       <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                     </span>
@@ -305,13 +318,13 @@ export function ContactSection({
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#0D1017] p-6 sm:p-8 space-y-5"
+              className="surface-card-elevated rounded-2xl p-6 sm:p-8 space-y-5"
             >
               <div className="space-y-1">
-                <h3 className="font-display text-xl font-bold text-slate-950 dark:text-white">
+                <h3 className="font-display text-xl font-bold text-ink">
                   Send a Message
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-ink-muted">
                   All fields are validated before submission. Protected against automated spam.
                 </p>
               </div>
@@ -336,7 +349,7 @@ export function ContactSection({
                 <div className="space-y-1.5">
                   <label
                     htmlFor="contact-name"
-                    className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                    className="block text-xs font-semibold text-ink"
                   >
                     Your Name
                   </label>
@@ -349,10 +362,10 @@ export function ContactSection({
                       setForm((prev) => ({ ...prev, name: e.target.value }))
                     }
                     placeholder="Alex Sharma"
-                    className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-blue-500"
+                    className="input-token w-full px-3.5 py-2.5 rounded-[11px] text-sm"
                   />
                   {fieldErrors.name && (
-                    <p className="text-xs text-rose-600 dark:text-rose-400">
+                    <p className="text-xs font-medium text-[#DC2626] dark:text-[#EF4444]">
                       {fieldErrors.name}
                     </p>
                   )}
@@ -361,7 +374,7 @@ export function ContactSection({
                 <div className="space-y-1.5">
                   <label
                     htmlFor="contact-email"
-                    className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                    className="block text-xs font-semibold text-ink"
                   >
                     Email Address
                   </label>
@@ -374,10 +387,10 @@ export function ContactSection({
                       setForm((prev) => ({ ...prev, email: e.target.value }))
                     }
                     placeholder="alex@company.com"
-                    className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-blue-500"
+                    className="input-token w-full px-3.5 py-2.5 rounded-[11px] text-sm"
                   />
                   {fieldErrors.email && (
-                    <p className="text-xs text-rose-600 dark:text-rose-400">
+                    <p className="text-xs font-medium text-[#DC2626] dark:text-[#EF4444]">
                       {fieldErrors.email}
                     </p>
                   )}
@@ -387,7 +400,7 @@ export function ContactSection({
               <div className="space-y-1.5">
                 <label
                   htmlFor="contact-subject"
-                  className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                  className="block text-xs font-semibold text-ink"
                 >
                   Subject
                 </label>
@@ -400,10 +413,10 @@ export function ContactSection({
                     setForm((prev) => ({ ...prev, subject: e.target.value }))
                   }
                   placeholder="Software Engineering Internship / Project Collaboration"
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-blue-500"
+                  className="input-token w-full px-3.5 py-2.5 rounded-[11px] text-sm"
                 />
                 {fieldErrors.subject && (
-                  <p className="text-xs text-rose-600 dark:text-rose-400">
+                  <p className="text-xs font-medium text-[#DC2626] dark:text-[#EF4444]">
                     {fieldErrors.subject}
                   </p>
                 )}
@@ -412,7 +425,7 @@ export function ContactSection({
               <div className="space-y-1.5">
                 <label
                   htmlFor="contact-message"
-                  className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                  className="block text-xs font-semibold text-ink"
                 >
                   Message
                 </label>
@@ -425,10 +438,10 @@ export function ContactSection({
                     setForm((prev) => ({ ...prev, message: e.target.value }))
                   }
                   placeholder="Share details about your role, project idea, or inquiry..."
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 resize-y"
+                  className="input-token w-full px-3.5 py-2.5 rounded-[11px] text-sm resize-y"
                 />
                 {fieldErrors.message && (
-                  <p className="text-xs text-rose-600 dark:text-rose-400">
+                  <p className="text-xs font-medium text-[#DC2626] dark:text-[#EF4444]">
                     {fieldErrors.message}
                   </p>
                 )}
@@ -437,7 +450,7 @@ export function ContactSection({
               {status === 'success' && (
                 <div
                   role="status"
-                  className="rounded-lg border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50 dark:bg-emerald-950/30 p-3.5 flex items-center gap-2.5 text-sm text-emerald-800 dark:text-emerald-300"
+                  className="rounded-[11px] border border-[#22C55E]/35 bg-[#22C55E]/10 p-3.5 flex items-center gap-2.5 text-sm text-[#15803D] dark:text-[#22C55E]"
                 >
                   <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                   <span>{serverMessage}</span>
@@ -447,17 +460,17 @@ export function ContactSection({
               {status === 'error' && serverMessage && (
                 <div
                   role="alert"
-                  className="rounded-lg border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 p-3.5 space-y-2.5 text-sm text-rose-800 dark:text-rose-300"
+                  className="rounded-[11px] border border-[#EF4444]/35 bg-[#EF4444]/10 p-3.5 space-y-2.5 text-sm text-[#B91C1C] dark:text-[#FCA5A5]"
                 >
                   <div className="flex items-start gap-2.5">
-                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#EF4444]" aria-hidden="true" />
                     <span>{serverMessage}</span>
                   </div>
                   {fallbackMailtoUrl && (
                     <div>
                       <a
                         href={fallbackMailtoUrl}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold transition-colors"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EF4444] hover:bg-[#DC2626] text-white text-xs font-semibold transition-colors"
                       >
                         <Send className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Open in Email App ({profile.email})</span>
@@ -470,7 +483,7 @@ export function ContactSection({
               <button
                 type="submit"
                 disabled={status === 'submitting'}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-sm font-semibold transition-colors"
+                className="btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 disabled:opacity-60 text-sm font-semibold"
               >
                 {status === 'submitting' ? (
                   <>

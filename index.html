@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="dark scroll-smooth">
+<html lang="en" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -13,7 +13,34 @@
       content="Sangamesh M Kuri, Software Developer, Website Design and Development, Android App Development, AI Tools and AI Agents, Free Project Consultation, Python, Flutter, Gemini API"
     />
     <meta name="author" content="Sangamesh M Kuri" />
-    <meta name="theme-color" content="#050507" />
+    <meta name="theme-color" content="#FFFFFF" />
+
+    <!-- Prevent flash of incorrect theme before React mounts -->
+    <script>
+      (function () {
+        try {
+          var saved = window.localStorage.getItem('smk_portfolio_theme');
+          var theme =
+            saved === 'light' || saved === 'dark'
+              ? saved
+              : window.matchMedia &&
+                  window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          var root = document.documentElement;
+          if (theme === 'dark') {
+            root.classList.add('dark');
+          } else {
+            root.classList.remove('dark');
+          }
+          root.setAttribute('data-theme', theme);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) {
+            meta.setAttribute('content', theme === 'dark' ? '#0A0A0A' : '#FFFFFF');
+          }
+        } catch (e) {}
+      })();
+    </script>
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
@@ -63,7 +90,7 @@
       }
     </script>
   </head>
-  <body class="bg-slate-50 text-slate-900 dark:bg-[#050507] dark:text-slate-100 antialiased selection:bg-blue-600/25 selection:text-blue-200">
+  <body class="bg-canvas text-ink antialiased selection:bg-[#F97316]/25 selection:text-[#EA580C] dark:selection:text-[#FB923C]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

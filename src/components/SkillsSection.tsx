@@ -2,20 +2,16 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   BrainCircuit,
   Code2,
-  Compass,
   Cpu,
   GitBranch,
   Globe,
   Smartphone,
 } from 'lucide-react';
 import { motion, useInView } from 'motion/react';
-import type {
-  PlannedSkillItem,
-  SkillCategory,
-} from '../types/portfolio';
+import type { SkillCategory } from '../types/portfolio';
 
 function CategoryIcon({ id }: { id: string }) {
-  const cls = 'w-5 h-5 text-blue-600 dark:text-blue-400';
+  const cls = 'w-5 h-5 text-brand';
   switch (id) {
     case 'programming':
       return <Code2 className={cls} aria-hidden="true" />;
@@ -76,22 +72,21 @@ function SkillProgressBar({
       aria-valuenow={pct}
       aria-valuemin={0}
       aria-valuemax={100}
-      className="h-2 w-full rounded-full bg-[#E5E7EB] dark:bg-zinc-700 overflow-hidden"
+      className="h-2 w-full rounded-full bg-canvas dark:bg-muted border border-line overflow-hidden"
     >
       <motion.div
         initial={{ scaleX: 0 }}
         animate={{ scaleX: filled ? 1 : 0 }}
         transition={{
-          duration: 0.7,
+          duration: 0.65,
           delay,
           ease: [0.16, 1, 0.3, 1],
         }}
         style={{
           width: `${pct}%`,
-          backgroundColor: '#22C55E',
           transformOrigin: 'left',
         }}
-        className="h-full rounded-full bg-[#22C55E]"
+        className="h-full rounded-full bg-brand"
       />
     </div>
   );
@@ -99,81 +94,138 @@ function SkillProgressBar({
 
 export function SkillsSection({
   categories,
-  plannedSkills,
 }: {
   categories: SkillCategory[];
-  plannedSkills: PlannedSkillItem[];
 }) {
   const activeCategories = categories.filter(
     (category) => category.skills.length > 0
   );
+  const [selectedStackId, setSelectedStackId] = useState<string>('all');
+
+  const visibleCategories =
+    selectedStackId === 'all'
+      ? activeCategories
+      : activeCategories.filter((c) => c.id === selectedStackId);
 
   return (
     <section
       id="skills"
-      className="py-20 lg:py-24 border-b border-slate-200/80 dark:border-zinc-800/80 bg-slate-100/50 dark:bg-[#08090E]"
+      className="py-20 lg:py-24 border-b border-line bg-canvas theme-transition"
     >
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <div className="space-y-3 max-w-2xl">
-            <p className="text-xs font-semibold tracking-wider text-blue-600 dark:text-blue-400">
+            <p className="text-xs font-semibold tracking-wider text-brand">
               Technical Skills
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-950 dark:text-white text-balance">
+            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink text-balance">
               Practical engineering skills and learning roadmap
             </h2>
           </div>
-          <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md leading-relaxed">
+          <p className="text-sm text-ink-muted max-w-md leading-relaxed">
             Percentages reflect current learning progress and hands-on
             implementation across Connect Campus, AlertXBand, AURA AI Agent,
             and this portfolio.
           </p>
         </div>
 
+        {/* Interactive Stack Filter Chips */}
+        <div
+          role="group"
+          aria-label="Filter skills by stack category"
+          className="flex flex-wrap items-center gap-2 mb-10"
+        >
+          <button
+            type="button"
+            onClick={() => setSelectedStackId('all')}
+            className={`px-3.5 py-1.5 rounded-[10px] text-xs font-semibold border transition-all duration-150 whitespace-nowrap shrink-0 ${
+              selectedStackId === 'all'
+                ? 'bg-brand text-white border-brand shadow-xs'
+                : 'bg-surface text-ink-muted border-line hover:border-brand hover:text-ink'
+            }`}
+          >
+            All Stacks
+          </button>
+          {activeCategories.map((cat) => {
+            const active = selectedStackId === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() =>
+                  setSelectedStackId((prev) => (prev === cat.id ? 'all' : cat.id))
+                }
+                className={`px-3.5 py-1.5 rounded-[10px] text-xs font-semibold border transition-all duration-150 whitespace-nowrap shrink-0 ${
+                  active
+                    ? 'bg-brand text-white border-brand shadow-xs'
+                    : 'bg-surface text-ink-muted border-line hover:border-brand hover:text-ink'
+                }`}
+              >
+                {cat.title}
+              </button>
+            );
+          })}
+        </div>
+
         {/* Part 1: Currently Using */}
         <div className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-3 border-b border-slate-200/80 dark:border-zinc-800/80">
-            <h3 className="font-display text-xl font-semibold text-slate-950 dark:text-white">
+          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-3 border-b border-line">
+            <h3 className="font-display text-xl font-semibold text-ink">
               Currently Using
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-ink-muted">
               Technologies verified in completed projects · Measured as learning progress
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {activeCategories.map((category) => (
+            {visibleCategories.map((category) => (
               <div
                 key={category.id}
                 data-testid={`skill-category-${category.id}`}
-                className="rounded-xl border border-slate-200 dark:border-zinc-800/90 bg-white dark:bg-[#0D1017] p-6 flex flex-col gap-5"
+                className="surface-card surface-card-interactive rounded-2xl p-6 flex flex-col gap-5"
               >
                 <div>
                   <div className="flex items-center gap-3 mb-2">
-                    <div className="w-9 h-9 rounded-lg bg-blue-50 dark:bg-blue-950/50 border border-blue-100 dark:border-blue-900/50 flex items-center justify-center shrink-0">
+                    <div className="w-9 h-9 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-soft-border)] flex items-center justify-center shrink-0">
                       <CategoryIcon id={category.id} />
                     </div>
-                    <h4 className="font-display text-lg font-semibold text-slate-950 dark:text-white leading-snug">
+                    <h4 className="font-display text-lg font-semibold text-ink leading-snug">
                       {category.title}
                     </h4>
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                  <p className="text-xs text-ink-muted leading-relaxed">
                     {category.description}
                   </p>
                 </div>
 
-                <ul className="space-y-4">
+                {/* Skill Highlight Chips */}
+                <div className="flex flex-wrap gap-1.5">
+                  {category.skills.map((skill) => (
+                    <span
+                      key={skill.name}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-line bg-canvas dark:bg-surface text-xs font-medium text-ink"
+                    >
+                      <span>{skill.name}</span>
+                      <span className="font-mono text-[11px] font-semibold text-brand tabular-nums">
+                        {Math.max(0, Math.min(100, skill.progressPct))}%
+                      </span>
+                    </span>
+                  ))}
+                </div>
+
+                <ul className="space-y-4 pt-2 border-t border-line">
                   {category.skills.map((skill, skillIdx) => {
                     const pct = Math.max(0, Math.min(100, skill.progressPct));
 
                     return (
                       <li key={skill.name} className="space-y-1.5">
                         <div className="flex items-baseline justify-between gap-3">
-                          <span className="text-sm font-medium text-slate-900 dark:text-slate-100">
+                          <span className="text-sm font-semibold text-ink">
                             {skill.name}
                           </span>
-                          <span className="text-xs font-semibold text-blue-600 dark:text-blue-400 tabular-nums shrink-0">
+                          <span className="text-xs font-semibold text-brand tabular-nums shrink-0">
                             {pct}%
                           </span>
                         </div>
@@ -185,7 +237,7 @@ export function SkillsSection({
                         />
 
                         {skill.projectContext && (
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
+                          <p className="text-[11px] text-ink-muted leading-snug">
                             {skill.projectContext}
                           </p>
                         )}
@@ -197,66 +249,6 @@ export function SkillsSection({
             ))}
           </div>
         </div>
-
-        {/* Part 2: Planned to Learn (Strictly Separated) */}
-        {plannedSkills.length > 0 && (
-          <div className="mt-14 pt-12 border-t border-slate-200/80 dark:border-zinc-800/80 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-              <div className="flex items-center gap-2.5">
-                <Compass
-                  className="w-5 h-5 text-slate-500 dark:text-slate-400 shrink-0"
-                  aria-hidden="true"
-                />
-                <h3 className="font-display text-xl font-semibold text-slate-950 dark:text-white">
-                  Planned to Learn
-                </h3>
-              </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Future roadmap technologies — not yet implemented in completed projects
-              </p>
-            </div>
-
-            <div
-              data-testid="planned-skills-card"
-              className="rounded-xl border border-slate-200 dark:border-zinc-800/90 bg-white dark:bg-[#0D1017] p-6"
-            >
-              <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-5">
-                {plannedSkills.map((item, idx) => {
-                  const hasPct = typeof item.progressPct === 'number';
-                  return (
-                    <li key={item.name} className="space-y-1.5">
-                      <div className="flex items-baseline justify-between gap-3">
-                        <span className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                          {item.name}
-                        </span>
-                        <span className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap shrink-0">
-                          {hasPct ? `${item.progressPct}%` : item.statusLabel}
-                        </span>
-                      </div>
-
-                      {hasPct ? (
-                        <SkillProgressBar
-                          name={item.name}
-                          percentage={item.progressPct!}
-                          delay={idx * 0.05}
-                        />
-                      ) : (
-                        <div
-                          aria-hidden="true"
-                          className="h-2 w-full rounded-full border border-dashed border-slate-300 dark:border-zinc-700 bg-slate-100/70 dark:bg-zinc-900/70"
-                        />
-                      )}
-
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-                        {item.roadmapArea}
-                      </p>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          </div>
-        )}
       </div>
     </section>
   );

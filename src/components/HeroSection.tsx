@@ -5,8 +5,6 @@ import {
   Copy,
   Download,
   Mail,
-  Moon,
-  Sun,
   User,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -16,6 +14,10 @@ import {
   sanitizeExternalUrl,
 } from '../utils/contactValidation';
 import { SocialPlatformIcon } from './SocialIcons';
+import {
+  ProfileVisitsBadge,
+  type ProfileVisitsState,
+} from './ProfileVisitsBadge';
 
 interface HeroSectionProps {
   profile: ProfileData;
@@ -25,16 +27,16 @@ interface HeroSectionProps {
   onDownloadResume: () => void;
   onCopyEmail: () => void;
   emailCopied: boolean;
+  visitorStats: ProfileVisitsState;
 }
 
 export function HeroSection({
   profile,
   socialLinks,
-  theme,
-  onToggleTheme,
   onDownloadResume,
   onCopyEmail,
   emailCopied,
+  visitorStats,
 }: HeroSectionProps) {
   const [roleIndex, setRoleIndex] = useState(0);
   const [avatarError, setAvatarError] = useState(false);
@@ -42,7 +44,6 @@ export function HeroSection({
   useEffect(() => {
     setAvatarError(false);
   }, [profile.avatarUrl]);
-
 
   useEffect(() => {
     if (profile.roles.length <= 1) return;
@@ -59,58 +60,43 @@ export function HeroSection({
     )
   );
 
+  const nameParts = profile.name.trim().split(' ');
+  const nameLead =
+    nameParts.length > 1 ? nameParts.slice(0, -1).join(' ') : profile.name;
+  const nameHighlight =
+    nameParts.length > 1 ? nameParts[nameParts.length - 1] : '';
+
   return (
     <section
       id="top"
-      className="relative overflow-hidden border-b border-slate-200/80 dark:border-zinc-800/80 bg-architectural-grid"
+      className="relative overflow-hidden border-b border-line bg-canvas bg-architectural-grid theme-transition"
     >
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-12 pb-14 lg:pt-20 lg:pb-20">
-        {/* Top utility row inside hero (keeps top header bar clean 3-zone) */}
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-10 pb-5 border-b border-slate-200/70 dark:border-zinc-800/70">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-400">
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 pt-10 pb-14 lg:pt-16 lg:pb-20">
+        {/* Top Metadata, Live Visitor Counter & Quick Email Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 mb-10 pb-5 border-b border-line">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-ink-muted">
             <span>{profile.location}</span>
             <span aria-hidden="true">·</span>
             <span>B.Tech Computer Science &amp; Engineering</span>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <ProfileVisitsBadge state={visitorStats} />
+
             <button
               type="button"
               onClick={onCopyEmail}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors py-1 px-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted hover:text-brand-hover transition-colors py-1 px-2 rounded-[8px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
               {emailCopied ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-500" aria-hidden="true" />
-                  <span>Copied {profile.email}</span>
+                  <Check className="w-3.5 h-3.5 text-success" aria-hidden="true" />
+                  <span className="text-ink">Copied {profile.email}</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                  <Copy className="w-3.5 h-3.5 text-brand" aria-hidden="true" />
                   <span>{profile.email}</span>
-                </>
-              )}
-            </button>
-
-            <span className="text-slate-300 dark:text-zinc-700" aria-hidden="true">
-              |
-            </span>
-
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-colors py-1 px-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-            >
-              {theme === 'dark' ? (
-                <>
-                  <Sun className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Light</span>
-                </>
-              ) : (
-                <>
-                  <Moon className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Dark</span>
                 </>
               )}
             </button>
@@ -123,7 +109,7 @@ export function HeroSection({
           <div className="lg:col-span-7 flex flex-col justify-between gap-8">
             <div className="space-y-5">
               <div className="h-7 flex items-center overflow-hidden">
-                <span className="text-sm font-medium text-slate-500 dark:text-slate-400 mr-2">
+                <span className="text-sm font-medium text-ink-muted mr-2">
                   Currently focused as
                 </span>
                 <AnimatePresence mode="wait">
@@ -133,32 +119,35 @@ export function HeroSection({
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -8 }}
                     transition={{ duration: 0.2 }}
-                    className="text-sm font-semibold text-blue-600 dark:text-blue-400"
+                    className="text-sm font-semibold text-brand"
                   >
                     {profile.roles[roleIndex]}
                   </motion.span>
                 </AnimatePresence>
               </div>
 
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-slate-950 dark:text-white text-balance leading-[1.06]">
-                {profile.name}
+              <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-ink text-balance leading-[1.06]">
+                {nameLead}{' '}
+                {nameHighlight && (
+                  <span className="text-brand">{nameHighlight}</span>
+                )}
               </h1>
 
-              <p className="text-base sm:text-lg font-medium text-slate-700 dark:text-slate-300 leading-relaxed max-w-2xl">
+              <p className="text-base sm:text-lg font-medium text-ink/90 leading-relaxed max-w-2xl">
                 {profile.headline}
               </p>
 
-              <p className="text-base text-slate-600 dark:text-slate-400 leading-relaxed max-w-xl">
+              <p className="text-base text-ink-muted leading-relaxed max-w-xl">
                 {profile.heroSummary}
               </p>
             </div>
 
             <div className="space-y-6">
-              {/* Primary & Secondary CTAs */}
+              {/* Primary Orange CTA & Secondary Outlined Actions */}
               <div className="flex flex-wrap items-center gap-3">
                 <a
                   href="#projects"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-[#050507]"
+                  className="btn-primary inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
                 >
                   <span>Explore My Projects</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -167,24 +156,24 @@ export function HeroSection({
                 <button
                   type="button"
                   onClick={onDownloadResume}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-[#11131B] hover:border-blue-500 dark:hover:border-blue-500 text-slate-900 dark:text-slate-100 text-sm font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                  className="btn-secondary inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 >
-                  <Download className="w-4 h-4 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+                  <Download className="w-4 h-4 text-brand" aria-hidden="true" />
                   <span>Download My Resume</span>
                 </button>
 
                 <a
                   href="#contact"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg border border-slate-200 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white text-sm font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                  className="btn-secondary inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 >
-                  <Mail className="w-4 h-4" aria-hidden="true" />
+                  <Mail className="w-4 h-4 text-brand" aria-hidden="true" />
                   <span>Contact Me</span>
                 </a>
               </div>
 
               {/* Social Links Row */}
               <div className="flex flex-wrap items-center gap-2 pt-2">
-                <span className="text-xs font-medium text-slate-500 dark:text-slate-400 mr-2">
+                <span className="text-xs font-medium text-ink-muted mr-2">
                   Profiles
                 </span>
                 {prioritySocials.map((item) => {
@@ -198,7 +187,7 @@ export function HeroSection({
                       rel={isMail ? undefined : 'noopener noreferrer'}
                       aria-label={`${item.name} profile`}
                       title={`${item.name} (${item.handle})`}
-                      className="w-10 h-10 rounded-lg border border-slate-200 dark:border-zinc-800 bg-white/90 dark:bg-[#0E1017] hover:border-blue-500 dark:hover:border-blue-500 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                      className="w-10 h-10 rounded-[11px] border border-line bg-surface hover:border-brand text-ink-muted hover:text-brand-hover flex items-center justify-center transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                     >
                       <SocialPlatformIcon id={item.id} className="w-4 h-4" />
                     </a>
@@ -206,7 +195,7 @@ export function HeroSection({
                 })}
                 <a
                   href="#social-hub"
-                  className="ml-1 text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline py-2 px-1"
+                  className="ml-1 text-xs font-semibold text-brand hover:text-brand-hover hover:underline py-2 px-1 transition-colors"
                 >
                   All {availableSocials.length} links
                 </a>
@@ -216,7 +205,7 @@ export function HeroSection({
 
           {/* Right Column: Portrait Image Frame */}
           <div className="lg:col-span-5 flex items-stretch">
-            <div className="w-full rounded-2xl overflow-hidden border border-slate-200 dark:border-zinc-800 bg-slate-100 dark:bg-[#0E1017] relative min-h-[340px] lg:min-h-[420px]">
+            <div className="w-full rounded-2xl overflow-hidden border border-line bg-card relative min-h-[340px] lg:min-h-[420px] shadow-sm theme-transition">
               {!avatarError && profile.avatarUrl ? (
                 <img
                   src={profile.avatarUrl}
@@ -226,14 +215,14 @@ export function HeroSection({
                   className="w-full h-full object-cover object-top"
                 />
               ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-gradient-to-br from-slate-100 to-slate-200 dark:from-[#10131C] dark:to-[#07080D]">
-                  <div className="w-20 h-20 rounded-2xl border border-slate-300 dark:border-zinc-700 flex items-center justify-center mb-4 text-slate-500 dark:text-slate-300">
+                <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-surface">
+                  <div className="w-20 h-20 rounded-2xl border border-line bg-card flex items-center justify-center mb-4 text-brand">
                     <User className="w-10 h-10" aria-hidden="true" />
                   </div>
-                  <p className="font-display text-xl font-semibold text-slate-900 dark:text-white">
+                  <p className="font-display text-xl font-semibold text-ink">
                     {profile.name}
                   </p>
-                  <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                  <p className="text-sm text-ink-muted mt-1">
                     Software Developer &amp; AI Builder
                   </p>
                 </div>
@@ -243,7 +232,7 @@ export function HeroSection({
                 <p className="text-sm font-semibold text-white">
                   {profile.name}
                 </p>
-                <p className="text-xs text-slate-300 mt-0.5">
+                <p className="text-xs text-[#FB923C] font-medium mt-0.5">
                   Software Engineering · Applied AI · Entrepreneurship
                 </p>
               </div>
@@ -252,13 +241,11 @@ export function HeroSection({
         </div>
 
         {/* Full-width Focus Strip below Hero Split */}
-        <div className="mt-12 pt-8 border-t border-slate-200/80 dark:border-zinc-800/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="mt-12 pt-8 border-t border-line grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {profile.focusHighlights.map((item) => (
             <div key={item.label} className="space-y-1">
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                {item.label}
-              </p>
-              <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+              <p className="text-xs font-medium text-ink-muted">{item.label}</p>
+              <p className="text-sm font-semibold text-ink tabular-nums">
                 {item.value}
               </p>
             </div>

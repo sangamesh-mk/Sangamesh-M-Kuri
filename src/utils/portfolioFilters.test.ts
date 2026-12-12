@@ -152,21 +152,13 @@ test('Currently Using skills exclude unimplemented and planned technologies', ()
   }
 });
 
-test('Planned to Learn skills are separated and marked Planned (Future)', () => {
-  assert.ok(DEFAULT_PORTFOLIO_DATA.plannedSkills.length > 0);
-  const currentSet = new Set(
-    DEFAULT_PORTFOLIO_DATA.skillCategories.flatMap((c) =>
-      c.skills.map((s) => s.name.toLowerCase())
-    )
-  );
-
-  for (const planned of DEFAULT_PORTFOLIO_DATA.plannedSkills) {
-    assert.equal(planned.statusLabel, 'Planned (Future)');
-    assert.equal(
-      currentSet.has(planned.name.toLowerCase()),
-      false,
-      `Planned skill "${planned.name}" must not be mixed into Currently Using`
-    );
+test('Currently Using skills remain bounded and project-verified', () => {
+  assert.ok(DEFAULT_PORTFOLIO_DATA.skillCategories.length >= 4);
+  for (const cat of DEFAULT_PORTFOLIO_DATA.skillCategories) {
+    for (const skill of cat.skills) {
+      assert.ok(skill.progressPct > 0 && skill.progressPct <= 100);
+      assert.ok((skill.projectContext ?? '').trim().length > 0);
+    }
   }
 });
 

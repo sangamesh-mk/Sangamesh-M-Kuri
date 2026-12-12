@@ -10,6 +10,7 @@ import {
   getDoc,
   getDocFromServer,
   getFirestore,
+  runTransaction,
   serverTimestamp,
   setDoc,
   updateDoc,
@@ -213,4 +214,120 @@ export async function signInPortfolioOwner(): Promise<
 
 export async function signOutPortfolioOwner(): Promise<void> {
   await signOut(auth);
+}
+
+const VISITOR_STATS_PATH = 'analytics/profile_visits';
+
+export async function fetchVisitorStatsFromFirestore(): Promise<{
+  totalVisits: number;
+  uniqueVisitors: number;
+} | null> {
+  try {
+    const snap = await getDoc(doc(db, 'analytics', 'profile_visits'));
+    if (!snap.exists()) {
+      return null;
+    }
+    const data = snap.data() as Record<string, unknown>;
+    const totalVisits =
+      typeof data.totalVisits === 'number' && Number.isFinite(data.totalVisits)
+        ? Math.max(0, Math.floor(data.totalVisits))
+        : 0;
+    const uniqueVisitors =
+      typeof data.uniqueVisitors === 'number' &&
+      Number.isFinite(data.uniqueVisitors)
+        ? Math.max(0, Math.floor(data.uniqueVisitors))
+        : 0;
+    return { totalVisits, uniqueVisitors };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (message.toLowerCase().includes('permission')) {
+      handleFirestoreError(error, OperationType.GET, VISITOR_STATS_PATH);
+    }
+    return null;
+  }
+}
+
+export async function recordProfileVisitInFirestore(
+  visitorId: string
+): Promise<{
+  totalVisits: number;
+  uniqueVisitors: number;
+  isNewUnique: boolean;
+}> {
+  const statsRef = doc(db, 'analytics', 'profile_visits');
+  const visitorRef = doc(db, 'analytics_visitors', visitorId);
+
+  try {
+    return await runTransaction(db, async (tx) => {
+      const [statsSnap, visitorSnap] = await Promise.all([
+        tx.get(statsRef),
+        tx.get(visitorRef),
+      ]);
+
+      let isNewUnique = false;
+      if (!visitorSnap.exists()) {
+        isNewUnique = true;
+        tx.set(visitorRef, {
+          visitorId,
+          visitCount: 1,
+          createdAt: serverTimestamp(),
+          lastSeenAt: serverTimestamp(),
+        });
+      } else {
+        const existingVisits =
+          typeof visitorSnap.data()?.visitCount === 'number'
+            ? Math.max(1, Math.floor(visitorSnap.data().visitCount))
+            : 1;
+        tx.update(visitorRef, {
+          visitCount: existingVisits + 1,
+          lastSeenAt: serverTimestamp(),
+        });
+      }
+
+      if (!statsSnap.exists()) {
+        tx.set(statsRef, {
+          totalVisits: 1,
+          uniqueVisitors: 1,
+          lastVisitorId: visitorId,
+          updatedAt: serverTimestamp(),
+        });
+        return {
+          totalVisits: 1,
+          uniqueVisitors: 1,
+          isNewUnique: true,
+        };
+      }
+
+      const prevTotal =
+        typeof statsSnap.data()?.totalVisits === 'number'
+          ? Math.max(0, Math.floor(statsSnap.data().totalVisits))
+          : 0;
+      const prevUnique =
+        typeof statsSnap.data()?.uniqueVisitors === 'number'
+          ? Math.max(0, Math.floor(statsSnap.data().uniqueVisitors))
+          : 0;
+
+      const nextTotal = prevTotal + 1;
+      const nextUnique = prevUnique + (isNewUnique ? 1 : 0);
+
+      tx.update(statsRef, {
+        totalVisits: nextTotal,
+        uniqueVisitors: nextUnique,
+        lastVisitorId: visitorId,
+        updatedAt: serverTimestamp(),
+      });
+
+      return {
+        totalVisits: nextTotal,
+        uniqueVisitors: nextUnique,
+        isNewUnique,
+      };
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (message.toLowerCase().includes('permission')) {
+      handleFirestoreError(error, OperationType.WRITE, VISITOR_STATS_PATH);
+    }
+    throw error;
+  }
 }

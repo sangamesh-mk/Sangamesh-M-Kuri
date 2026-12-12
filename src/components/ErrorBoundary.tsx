@@ -24,18 +24,18 @@ export class ErrorBoundary extends React.Component<
   override render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-slate-50 dark:bg-[#050507] text-slate-900 dark:text-slate-100 flex items-center justify-center p-6">
-          <div className="max-w-md w-full rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#0D1017] p-6 space-y-4">
-            <h1 className="font-display text-xl font-bold text-slate-950 dark:text-white">
+        <div className="min-h-screen bg-surface text-ink flex items-center justify-center p-6 theme-transition">
+          <div className="max-w-md w-full rounded-2xl border border-line bg-canvas dark:bg-card p-6 space-y-4">
+            <h1 className="font-display text-xl font-bold text-ink">
               Something went wrong
             </h1>
-            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p className="text-sm text-ink-muted leading-relaxed">
               The application encountered an unexpected issue while loading or updating data.
             </p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors"
+              className="btn-primary px-4 py-2 text-xs font-semibold"
             >
               Reload Page
             </button>

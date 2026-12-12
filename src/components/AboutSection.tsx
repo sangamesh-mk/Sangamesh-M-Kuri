@@ -28,37 +28,37 @@ export function AboutSection({ profile }: { profile: ProfileData }) {
   return (
     <section
       id="about"
-      className="py-20 lg:py-24 border-b border-slate-200/80 dark:border-zinc-800/80"
+      className="py-20 lg:py-24 border-b border-line bg-surface theme-transition"
     >
       <div className="max-w-6xl mx-auto px-5 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
           <div className="lg:col-span-5 space-y-4">
-            <p className="text-xs font-semibold tracking-wider text-blue-600 dark:text-blue-400">
+            <p className="text-xs font-semibold tracking-wider text-brand">
               About Me
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-950 dark:text-white text-balance">
+            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-ink text-balance">
               Engineering systems from first principles to shipped products
             </h2>
-            <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed pt-2">
+            <p className="text-base text-ink-muted leading-relaxed pt-2">
               {profile.aboutIntro}
             </p>
           </div>
 
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-8">
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-5">
             {pillars.map((pillar) => (
               <div
                 key={pillar.title}
-                className="pt-5 border-t border-slate-200 dark:border-zinc-800 space-y-2.5"
+                className="surface-card-elevated rounded-xl p-6 space-y-2.5"
               >
                 <div className="flex items-baseline gap-2.5">
-                  <span className="font-mono text-xs font-medium text-blue-600 dark:text-blue-400 tabular-nums">
+                  <span className="font-mono text-xs font-semibold text-brand tabular-nums">
                     {pillar.index}
                   </span>
-                  <h3 className="font-display text-lg font-semibold text-slate-900 dark:text-white">
+                  <h3 className="font-display text-lg font-semibold text-ink">
                     {pillar.title}
                   </h3>
                 </div>
-                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                <p className="text-sm text-ink-muted leading-relaxed">
                   {pillar.body}
                 </p>
               </div>

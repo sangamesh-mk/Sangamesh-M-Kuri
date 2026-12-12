@@ -219,17 +219,17 @@ export function PortfolioEditorModal({
         aria-labelledby="editor-modal-title"
         onSubmit={handleSave}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-3xl rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#0D1017] shadow-2xl max-h-[90vh] flex flex-col overflow-hidden"
+        className="w-full max-w-3xl rounded-2xl border border-line bg-canvas dark:bg-card shadow-2xl max-h-[90vh] flex flex-col overflow-hidden theme-transition"
       >
-        <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-slate-200 dark:border-zinc-800">
+        <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-line">
           <div>
             <h3
               id="editor-modal-title"
-              className="font-display text-lg font-bold text-slate-950 dark:text-white"
+              className="font-display text-lg font-bold text-ink"
             >
               Customize Portfolio Details
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-ink-muted">
               Updates save locally in your browser so you can manage timeline
               entries, certifications, internships, education, and links.
             </p>
@@ -238,13 +238,13 @@ export function PortfolioEditorModal({
             type="button"
             onClick={onClose}
             aria-label="Close editor"
-            className="w-9 h-9 rounded-lg border border-slate-200 dark:border-zinc-800 flex items-center justify-center text-slate-600 dark:text-slate-300"
+            className="w-9 h-9 rounded-[10px] border border-line bg-surface flex items-center justify-center text-ink-muted hover:text-brand hover:border-brand transition-colors"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
-        <div className="px-6 pt-3 border-b border-slate-200 dark:border-zinc-800 flex flex-wrap gap-2">
+        <div className="px-6 pt-3 border-b border-line flex flex-wrap gap-2">
           {(
             [
               ['timeline', 'Experience & Timeline'],
@@ -259,8 +259,8 @@ export function PortfolioEditorModal({
               onClick={() => setTab(key)}
               className={`px-3 py-2 text-xs font-semibold border-b-2 transition-colors ${
                 tab === key
-                  ? 'border-blue-600 text-blue-600 dark:text-blue-400'
-                  : 'border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                  ? 'border-brand text-brand dark:text-brand-soft'
+                  : 'border-transparent text-ink-muted hover:text-ink'
               }`}
             >
               {label}
@@ -271,7 +271,7 @@ export function PortfolioEditorModal({
         <div className="p-6 overflow-y-auto space-y-5 flex-1">
           {tab === 'education' && primaryEdu && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <label className="space-y-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <label className="space-y-1 text-xs font-semibold text-ink">
                 <span>College Name</span>
                 <input
                   type="text"
@@ -285,10 +285,10 @@ export function PortfolioEditorModal({
                       ],
                     }))
                   }
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm font-normal"
+                  className="input-token w-full px-3 py-2 rounded-[10px] text-sm font-normal"
                 />
               </label>
-              <label className="space-y-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <label className="space-y-1 text-xs font-semibold text-ink">
                 <span>University</span>
                 <input
                   type="text"
@@ -302,10 +302,10 @@ export function PortfolioEditorModal({
                       ],
                     }))
                   }
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm font-normal"
+                  className="input-token w-full px-3 py-2 rounded-[10px] text-sm font-normal"
                 />
               </label>
-              <label className="space-y-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <label className="space-y-1 text-xs font-semibold text-ink">
                 <span>Graduation Year</span>
                 <input
                   type="text"
@@ -319,10 +319,10 @@ export function PortfolioEditorModal({
                       ],
                     }))
                   }
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm font-normal"
+                  className="input-token w-full px-3 py-2 rounded-[10px] text-sm font-normal"
                 />
               </label>
-              <label className="space-y-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <label className="space-y-1 text-xs font-semibold text-ink">
                 <span>Location</span>
                 <input
                   type="text"
@@ -336,10 +336,10 @@ export function PortfolioEditorModal({
                       ],
                     }))
                   }
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm font-normal"
+                  className="input-token w-full px-3 py-2 rounded-[10px] text-sm font-normal"
                 />
               </label>
-              <label className="sm:col-span-2 space-y-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <label className="sm:col-span-2 space-y-1 text-xs font-semibold text-ink">
                 <span>College Website URL</span>
                 <input
                   type="url"
@@ -354,7 +354,7 @@ export function PortfolioEditorModal({
                     }))
                   }
                   placeholder="https://vtu.ac.in"
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm font-normal"
+                  className="input-token w-full px-3 py-2 rounded-[10px] text-sm font-normal"
                 />
               </label>
             </div>
@@ -362,7 +362,7 @@ export function PortfolioEditorModal({
 
           {tab === 'profile' && (
             <div className="space-y-4">
-              <label className="block space-y-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <label className="block space-y-1 text-xs font-semibold text-ink">
                 <span>Profile Title</span>
                 <input
                   type="text"
@@ -373,10 +373,10 @@ export function PortfolioEditorModal({
                       profile: { ...prev.profile, headline: e.target.value },
                     }))
                   }
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm font-normal"
+                  className="input-token w-full px-3 py-2 rounded-[10px] text-sm font-normal"
                 />
               </label>
-              <label className="block space-y-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <label className="block space-y-1 text-xs font-semibold text-ink">
                 <span>Avatar Image URL</span>
                 <input
                   type="text"
@@ -387,10 +387,10 @@ export function PortfolioEditorModal({
                       profile: { ...prev.profile, avatarUrl: e.target.value },
                     }))
                   }
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm font-normal"
+                  className="input-token w-full px-3 py-2 rounded-[10px] text-sm font-normal"
                 />
               </label>
-              <label className="block space-y-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <label className="block space-y-1 text-xs font-semibold text-ink">
                 <span>Location</span>
                 <input
                   type="text"
@@ -401,7 +401,7 @@ export function PortfolioEditorModal({
                       profile: { ...prev.profile, location: e.target.value },
                     }))
                   }
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm font-normal"
+                  className="input-token w-full px-3 py-2 rounded-[10px] text-sm font-normal"
                 />
               </label>
             </div>
@@ -410,11 +410,11 @@ export function PortfolioEditorModal({
           {tab === 'timeline' && (
             <div className="space-y-4">
               {/* Category-Aware Add Controls */}
-              <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-[#090B10] p-3.5 flex flex-wrap items-center justify-between gap-3">
+              <div className="rounded-xl border border-line bg-surface p-3.5 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <label
                     htmlFor="new-entry-category"
-                    className="text-xs font-semibold text-slate-700 dark:text-slate-300"
+                    className="text-xs font-semibold text-ink"
                   >
                     Category:
                   </label>
@@ -424,7 +424,7 @@ export function PortfolioEditorModal({
                     onChange={(e) =>
                       setNewCategory(e.target.value as TimelineCategory)
                     }
-                    className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#0D1017] text-xs"
+                    className="input-token px-2.5 py-1.5 rounded-[9px] text-xs"
                   >
                     {TIMELINE_CATEGORIES.map((c) => (
                       <option key={c} value={c}>
@@ -435,7 +435,7 @@ export function PortfolioEditorModal({
                   <button
                     type="button"
                     onClick={() => addTimelineEntry(newCategory)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold"
+                    className="btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold"
                   >
                     <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Add {newCategory}</span>
@@ -445,7 +445,7 @@ export function PortfolioEditorModal({
                 <button
                   type="button"
                   onClick={() => addTimelineEntry('Certification')}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-blue-500/40 bg-blue-50/70 dark:bg-blue-950/30 text-blue-700 dark:text-blue-300 text-xs font-semibold hover:border-blue-500"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] border border-brand/40 bg-brand/10 hover:bg-brand/18 text-brand dark:text-brand-soft text-xs font-semibold transition-colors"
                 >
                   <Award className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Add Certification</span>
@@ -463,7 +463,7 @@ export function PortfolioEditorModal({
                   <div
                     key={entry.id}
                     data-testid={`editor-entry-${entry.id}`}
-                    className="p-4 rounded-xl border border-slate-200 dark:border-zinc-800 space-y-3"
+                    className="p-4 rounded-xl border border-line bg-surface space-y-3"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
@@ -477,7 +477,7 @@ export function PortfolioEditorModal({
                               category: val,
                             }));
                           }}
-                          className="px-2.5 py-1 rounded border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B10] text-xs"
+                          className="input-token px-2.5 py-1 rounded-[8px] text-xs"
                         >
                           {TIMELINE_CATEGORIES.map((c) => (
                             <option key={c} value={c}>
@@ -496,7 +496,7 @@ export function PortfolioEditorModal({
                               statusBadge: val || undefined,
                             }));
                           }}
-                          className="px-2.5 py-1 rounded border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-[#090B10] text-xs"
+                          className="input-token px-2.5 py-1 rounded-[8px] text-xs"
                         >
                           <option value="">No Status Badge</option>
                           {TIMELINE_STATUSES.map((s) => (
@@ -511,14 +511,14 @@ export function PortfolioEditorModal({
                         type="button"
                         onClick={() => removeTimelineEntry(entry.id)}
                         aria-label={`Remove ${entry.title || entry.category}`}
-                        className="p-1.5 text-slate-400 hover:text-rose-500"
+                        className="p-1.5 text-ink-muted hover:text-[#EF4444] transition-colors"
                       >
                         <Trash2 className="w-4 h-4" aria-hidden="true" />
                       </button>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <label className="space-y-1 text-xs font-medium text-slate-600 dark:text-slate-300">
+                      <label className="space-y-1 text-xs font-medium text-ink">
                         <span>
                           {isCert ? 'Certification Title' : 'Role or Title'}
                         </span>
@@ -536,11 +536,11 @@ export function PortfolioEditorModal({
                               ? 'e.g. Python & AI Foundations'
                               : 'Role or Title'
                           }
-                          className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm"
+                          className="input-token w-full px-3 py-1.5 rounded-[8px] text-sm"
                         />
                       </label>
 
-                      <label className="space-y-1 text-xs font-medium text-slate-600 dark:text-slate-300">
+                      <label className="space-y-1 text-xs font-medium text-ink">
                         <span>{isCert ? 'Issue Date' : 'Status / Period'}</span>
                         <input
                           type="text"
@@ -554,13 +554,13 @@ export function PortfolioEditorModal({
                           placeholder={
                             isCert ? 'e.g. November 2026' : 'Period or Status'
                           }
-                          className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm"
+                          className="input-token w-full px-3 py-1.5 rounded-[8px] text-sm"
                         />
                       </label>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <label className="space-y-1 text-xs font-medium text-slate-600 dark:text-slate-300">
+                      <label className="space-y-1 text-xs font-medium text-ink">
                         <span>
                           {isCert
                             ? 'Issuing Organization'
@@ -580,12 +580,12 @@ export function PortfolioEditorModal({
                               ? 'e.g. Coursera / NPTEL / Google'
                               : 'Organization'
                           }
-                          className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm"
+                          className="input-token w-full px-3 py-1.5 rounded-[8px] text-sm"
                         />
                       </label>
 
                       {!isCert ? (
-                        <label className="space-y-1 text-xs font-medium text-slate-600 dark:text-slate-300">
+                        <label className="space-y-1 text-xs font-medium text-ink">
                           <span>Location (Optional)</span>
                           <input
                             type="text"
@@ -597,11 +597,11 @@ export function PortfolioEditorModal({
                               }))
                             }
                             placeholder="e.g. Chikkaballapura"
-                            className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm"
+                            className="input-token w-full px-3 py-1.5 rounded-[8px] text-sm"
                           />
                         </label>
                       ) : (
-                        <label className="space-y-1 text-xs font-medium text-slate-600 dark:text-slate-300">
+                        <label className="space-y-1 text-xs font-medium text-ink">
                           <span>Credential ID</span>
                           <input
                             type="text"
@@ -613,15 +613,15 @@ export function PortfolioEditorModal({
                               }))
                             }
                             placeholder="e.g. CERT-2026-8412"
-                            className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm"
+                            className="input-token w-full px-3 py-1.5 rounded-[8px] text-sm"
                           />
                         </label>
                       )}
                     </div>
 
                     {isCert && (
-                      <div className="space-y-3 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-[#090B10] p-3">
-                        <label className="block space-y-1 text-xs font-medium text-slate-600 dark:text-slate-300">
+                      <div className="space-y-3 rounded-lg border border-line bg-canvas dark:bg-card p-3">
+                        <label className="block space-y-1 text-xs font-medium text-ink">
                           <span>Verification URL</span>
                           <input
                             type="url"
@@ -633,16 +633,16 @@ export function PortfolioEditorModal({
                               }))
                             }
                             placeholder="https://verify.example.com/certificate/..."
-                            className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#0D1017] text-sm"
+                            className="input-token w-full px-3 py-1.5 rounded-[8px] text-sm"
                           />
                         </label>
 
                         <div className="space-y-2">
-                          <span className="block text-xs font-medium text-slate-600 dark:text-slate-300">
+                          <span className="block text-xs font-medium text-ink">
                             Certificate File (Image or PDF, max 2.5 MB)
                           </span>
                           <div className="flex flex-wrap items-center gap-3">
-                            <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-[#0D1017] hover:border-blue-500 text-xs font-semibold text-slate-800 dark:text-slate-200 cursor-pointer">
+                            <label className="btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold cursor-pointer">
                               <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                               <span>
                                 {safeCertDataUrl
@@ -664,18 +664,18 @@ export function PortfolioEditorModal({
                             </label>
 
                             {safeCertDataUrl && entry.certificateFile && (
-                              <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+                              <div className="flex items-center gap-2 text-xs text-ink-muted">
                                 {entry.certificateFile.mimeType.startsWith(
                                   'image/'
                                 ) ? (
                                   <img
                                     src={safeCertDataUrl}
                                     alt="Uploaded certificate thumbnail"
-                                    className="w-10 h-7 object-cover rounded border border-slate-200 dark:border-zinc-700"
+                                    className="w-10 h-7 object-cover rounded border border-line"
                                   />
                                 ) : (
                                   <FileText
-                                    className="w-4 h-4 text-blue-600 dark:text-blue-400"
+                                    className="w-4 h-4 text-brand dark:text-brand-soft"
                                     aria-hidden="true"
                                   />
                                 )}
@@ -690,7 +690,7 @@ export function PortfolioEditorModal({
                                       certificateFile: undefined,
                                     }))
                                   }
-                                  className="text-rose-500 hover:underline font-medium"
+                                  className="text-[#DC2626] dark:text-[#EF4444] hover:underline font-medium"
                                 >
                                   Remove
                                 </button>
@@ -698,13 +698,15 @@ export function PortfolioEditorModal({
                             )}
                           </div>
                           {uploadError && (
-                            <p className="text-xs text-rose-500">{uploadError}</p>
+                            <p className="text-xs text-[#DC2626] dark:text-[#EF4444]">
+                              {uploadError}
+                            </p>
                           )}
                         </div>
                       </div>
                     )}
 
-                    <label className="block space-y-1 text-xs font-medium text-slate-600 dark:text-slate-300">
+                    <label className="block space-y-1 text-xs font-medium text-ink">
                       <span>Description</span>
                       <textarea
                         rows={2}
@@ -715,7 +717,7 @@ export function PortfolioEditorModal({
                             description: e.target.value,
                           }))
                         }
-                        className="w-full px-3 py-1.5 rounded border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm"
+                        className="input-token w-full px-3 py-1.5 rounded-[8px] text-sm"
                       />
                     </label>
                   </div>
@@ -726,7 +728,7 @@ export function PortfolioEditorModal({
 
           {tab === 'links' && (
             <div className="space-y-3">
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-ink-muted">
                 Leave any URL empty to hide an unavailable profile rather than
                 showing a placeholder destination.
               </p>
@@ -734,13 +736,13 @@ export function PortfolioEditorModal({
                 {draft.socialLinks.map((item, index) => (
                   <div
                     key={item.id}
-                    className="p-3 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-[#090B10] space-y-2"
+                    className="p-3 rounded-lg border border-line bg-surface space-y-2"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                      <span className="text-xs font-semibold text-ink">
                         {item.name}
                       </span>
-                      <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                      <span className="text-[11px] text-ink-muted">
                         {item.category}
                       </span>
                     </div>
@@ -761,7 +763,7 @@ export function PortfolioEditorModal({
                           return { ...prev, socialLinks: next };
                         })
                       }
-                      className="w-full px-3 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#0D1017] text-xs font-normal"
+                      className="input-token w-full px-3 py-1.5 rounded-[8px] text-xs font-normal"
                     />
                     <input
                       type="text"
@@ -778,7 +780,7 @@ export function PortfolioEditorModal({
                           return { ...prev, socialLinks: next };
                         })
                       }
-                      className="w-full px-3 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#0D1017] text-xs font-normal"
+                      className="input-token w-full px-3 py-1.5 rounded-[8px] text-xs font-normal"
                     />
                   </div>
                 ))}
@@ -787,14 +789,14 @@ export function PortfolioEditorModal({
           )}
         </div>
 
-        <div className="px-6 py-4 border-t border-slate-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3 bg-slate-50 dark:bg-[#090B10]">
+        <div className="px-6 py-4 border-t border-line flex flex-wrap items-center justify-between gap-3 bg-surface">
           <button
             type="button"
             onClick={() => {
               onReset();
               onClose();
             }}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-rose-600"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted hover:text-[#EF4444] transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Reset Defaults</span>
@@ -804,13 +806,13 @@ export function PortfolioEditorModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-lg border border-slate-300 dark:border-zinc-700 text-xs font-semibold text-slate-700 dark:text-slate-300"
+              className="btn-secondary px-4 py-2 text-xs font-semibold"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold"
+              className="btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold"
             >
               <Save className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Save Changes</span>

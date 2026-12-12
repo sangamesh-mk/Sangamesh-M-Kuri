@@ -1,5 +1,32 @@
 import type { PortfolioConfig } from '../types/portfolio';
 
+export const UPDATED_RESUME_PDF_PATH =
+  '/assets/aistudio/SangameshMKuriResume_82ddb389.pdf';
+export const RESUME_DOWNLOAD_FILENAME = 'Sangamesh_M_Kuri_Resume.pdf';
+
+export function hasPdfMagicHeader(bytes: ArrayBuffer | Uint8Array): boolean {
+  const view = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  if (view.length < 5) return false;
+  // ASCII "%PDF-"
+  return (
+    view[0] === 0x25 &&
+    view[1] === 0x50 &&
+    view[2] === 0x44 &&
+    view[3] === 0x46 &&
+    view[4] === 0x2d
+  );
+}
+
+export function createVerifiedPdfBlob(bytes: ArrayBuffer | Uint8Array): Blob {
+  if (!hasPdfMagicHeader(bytes)) {
+    throw new Error('Downloaded resume file is not a valid PDF document.');
+  }
+  const view = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  const copy = new Uint8Array(view.byteLength);
+  copy.set(view);
+  return new Blob([copy.buffer], { type: 'application/pdf' });
+}
+
 function escapePdfText(input: string): string {
   // Replace non-ASCII punctuation with clean ASCII equivalents for WinAnsiEncoding
   const ascii = input

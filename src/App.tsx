@@ -5,6 +5,8 @@ import { DEFAULT_PORTFOLIO_DATA } from './data/portfolioData';
 import {
   auth,
   fetchPublishedPortfolio,
+  fetchVisitorStatsFromFirestore,
+  recordProfileVisitInFirestore,
   savePublishedPortfolio,
   signInPortfolioOwner,
   signOutPortfolioOwner,
@@ -21,7 +23,25 @@ import {
   isVerifiedOwnerUser,
   mergePublishedPortfolioConfig,
 } from './utils/ownerAuth';
-import { buildResumePdfBytes } from './utils/pdfGenerator';
+import {
+  RESUME_DOWNLOAD_FILENAME,
+  UPDATED_RESUME_PDF_PATH,
+  createVerifiedPdfBlob,
+} from './utils/pdfGenerator';
+import {
+  applyThemeToDocument,
+  getNextTheme,
+  readStoredTheme,
+  readSystemPrefersDark,
+  resolveInitialTheme,
+} from './utils/theme';
+import {
+  getOrCreateAnonymousVisitorId,
+  isLikelyBotUserAgent,
+  markVisitRecordedInSession,
+  shouldRecordVisitInSession,
+} from './utils/visitorTracking';
+import type { ProfileVisitsState } from './components/ProfileVisitsBadge';
 import {
   DesktopCursor,
   FloatingUtilityDock,
@@ -51,8 +71,6 @@ import { Footer } from './components/Footer';
 import { PortfolioEditorModal } from './components/PortfolioEditorModal';
 import { NotFoundPage } from './components/NotFoundPage';
 
-const THEME_STORAGE_KEY = 'smk_portfolio_theme';
-
 function parseLocationRoute(): { isNotFound: boolean; articleSlug: string | null } {
   const path = window.location.pathname;
   if (path === '/' || path === '/index.html') {
@@ -68,16 +86,15 @@ function parseLocationRoute(): { isNotFound: boolean; articleSlug: string | null
   return { isNotFound: true, articleSlug: null };
 }
 
+let hasTriggeredVisitCheckThisLoad = false;
+
 export default function App() {
-  const [theme, setTheme] = useState<ThemeMode>(() => {
-    try {
-      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-      if (saved === 'light' || saved === 'dark') return saved;
-    } catch {
-      // Ignore storage access errors
-    }
-    return 'dark';
-  });
+  const [theme, setTheme] = useState<ThemeMode>(() =>
+    resolveInitialTheme({
+      savedTheme: readStoredTheme(),
+      prefersDark: readSystemPrefersDark(),
+    })
+  );
 
   const [config, setConfig] = useState<PortfolioConfig>(DEFAULT_PORTFOLIO_DATA);
   const [isOwner, setIsOwner] = useState(false);
@@ -115,21 +132,29 @@ export default function App() {
     serviceId: PaidServiceId;
   }>({ open: false, serviceId: 'website-design-development' });
   const [consultationModalOpen, setConsultationModalOpen] = useState(false);
+  const [visitorStats, setVisitorStats] = useState<ProfileVisitsState>({
+    status: 'loading',
+    totalVisits: 0,
+    uniqueVisitors: 0,
+  });
 
-  // Sync Tailwind dark class on <html>
+  // Sync theme class on <html> without forcing localStorage before user explicitly chooses
   useEffect(() => {
-    const root = document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
-    }
-    try {
-      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
-    } catch {
-      // Ignore storage access errors
-    }
+    applyThemeToDocument(theme, false);
   }, [theme]);
+
+  // Follow OS theme changes live when no manual theme preference has been saved
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const onSystemChange = (event: MediaQueryListEvent) => {
+      if (readStoredTheme() === null) {
+        setTheme(event.matches ? 'dark' : 'light');
+      }
+    };
+    mediaQuery.addEventListener('change', onSystemChange);
+    return () => mediaQuery.removeEventListener('change', onSystemChange);
+  }, []);
 
   // Listen for browser back/forward route updates
   useEffect(() => {
@@ -184,17 +209,160 @@ export default function App() {
     return () => unsubscribe();
   }, []);
 
-  // Analytics placeholder event on initial visit
+  // Live database-backed Profile Visits & Unique Visitors tracking (non-blocking, bot-filtered, refresh-deduped)
   useEffect(() => {
-    fetch('/api/analytics/event', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ event: 'pageview' }),
-    }).catch(() => {});
+    let active = true;
+
+    async function loadAndTrackVisit() {
+      // 1. Fetch existing counts immediately so the UI updates promptly
+      const initialStats = await fetchVisitorStatsFromFirestore();
+      if (active && initialStats) {
+        setVisitorStats({
+          status: 'ready',
+          totalVisits: initialStats.totalVisits,
+          uniqueVisitors: initialStats.uniqueVisitors,
+        });
+      }
+
+      const isBot =
+        typeof navigator !== 'undefined' &&
+        isLikelyBotUserAgent(navigator.userAgent);
+
+      const sessionStore =
+        typeof window !== 'undefined' ? window.sessionStorage : null;
+      const localStore =
+        typeof window !== 'undefined' ? window.localStorage : null;
+
+      const shouldRecord =
+        !isBot &&
+        shouldRecordVisitInSession(sessionStore, hasTriggeredVisitCheckThisLoad);
+
+      if (!shouldRecord) {
+        if (!initialStats) {
+          try {
+            const res = await fetch('/api/visitors', { method: 'GET' });
+            const json = (await res.json()) as {
+              ok?: boolean;
+              totalVisits?: number;
+              uniqueVisitors?: number;
+            };
+            if (active && res.ok && json.ok && typeof json.totalVisits === 'number') {
+              setVisitorStats({
+                status: 'ready',
+                totalVisits: json.totalVisits,
+                uniqueVisitors: json.uniqueVisitors ?? 0,
+              });
+              return;
+            }
+          } catch {
+            // Fall through
+          }
+          if (active) {
+            setVisitorStats({
+              status: 'error',
+              totalVisits: 0,
+              uniqueVisitors: 0,
+            });
+          }
+        }
+        return;
+      }
+
+      hasTriggeredVisitCheckThisLoad = true;
+      const { visitorId } = getOrCreateAnonymousVisitorId(localStore);
+
+      // 2. Validate against server-side bot/rate-limit gate before incrementing
+      let serverAllowed = true;
+      try {
+        const gateRes = await fetch('/api/visitors', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ visitorId, mode: 'gate' }),
+        });
+        if (gateRes.ok) {
+          const gateJson = (await gateRes.json()) as { allowed?: boolean };
+          if (gateJson.allowed === false) {
+            serverAllowed = false;
+          }
+        } else if (gateRes.status === 429) {
+          serverAllowed = false;
+        }
+      } catch {
+        // Proceed with Firestore if local/preview server gate is momentarily unreachable
+      }
+
+      if (!serverAllowed) {
+        if (active && !initialStats) {
+          setVisitorStats({ status: 'error', totalVisits: 0, uniqueVisitors: 0 });
+        }
+        return;
+      }
+
+      // 3. Record atomically in Firestore (`analytics/profile_visits` + `analytics_visitors/{visitorId}`)
+      try {
+        const recorded = await recordProfileVisitInFirestore(visitorId);
+        markVisitRecordedInSession(sessionStore);
+        if (active) {
+          setVisitorStats({
+            status: 'ready',
+            totalVisits: recorded.totalVisits,
+            uniqueVisitors: recorded.uniqueVisitors,
+          });
+        }
+        fetch('/api/analytics/event', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ event: 'pageview' }),
+        }).catch(() => {});
+        return;
+      } catch {
+        // Fall through to persistent server fallback if Firestore client write fails
+      }
+
+      // 4. Server fallback persistence if Firestore is unavailable
+      try {
+        const fbRes = await fetch('/api/visitors', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ visitorId, mode: 'fallback' }),
+        });
+        const fbJson = (await fbRes.json()) as {
+          ok?: boolean;
+          totalVisits?: number;
+          uniqueVisitors?: number;
+        };
+        if (fbRes.ok && fbJson.ok && typeof fbJson.totalVisits === 'number') {
+          markVisitRecordedInSession(sessionStore);
+          if (active) {
+            setVisitorStats({
+              status: 'ready',
+              totalVisits: fbJson.totalVisits,
+              uniqueVisitors: fbJson.uniqueVisitors ?? 0,
+            });
+          }
+          return;
+        }
+      } catch {
+        // Handled cleanly below
+      }
+
+      if (active && !initialStats) {
+        setVisitorStats({ status: 'error', totalVisits: 0, uniqueVisitors: 0 });
+      }
+    }
+
+    void loadAndTrackVisit();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const toggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+    setTheme((prev) => {
+      const next = getNextTheme(prev);
+      applyThemeToDocument(next, true);
+      return next;
+    });
   }, []);
 
   const handleCopyEmail = useCallback(() => {
@@ -206,28 +374,43 @@ export default function App() {
     window.setTimeout(() => setEmailCopied(false), 2400);
   }, [config.profile.email]);
 
-  const handleDownloadResume = useCallback(() => {
-    const bytes = buildResumePdfBytes(config);
-    const buffer = bytes.buffer.slice(
-      bytes.byteOffset,
-      bytes.byteOffset + bytes.byteLength
-    ) as ArrayBuffer;
-    const blob = new Blob([buffer], { type: 'application/pdf' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'Sangamesh_M_Kuri_Resume.pdf';
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const handleDownloadResume = useCallback(async () => {
+    try {
+      const response = await fetch(UPDATED_RESUME_PDF_PATH, {
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const buffer = await response.arrayBuffer();
+      const blob = createVerifiedPdfBlob(buffer);
+      const blobUrl = URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = RESUME_DOWNLOAD_FILENAME;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+    } catch {
+      // Fallback: open direct PDF URL in a new tab so browser handles auth/viewing natively
+      const link = document.createElement('a');
+      link.href = UPDATED_RESUME_PDF_PATH;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
 
     fetch('/api/analytics/event', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ event: 'resumeDownloads' }),
     }).catch(() => {});
-  }, [config]);
+  }, []);
 
   const trackProjectView = useCallback(() => {
     fetch('/api/analytics/event', {
@@ -347,7 +530,7 @@ export default function App() {
     Boolean(routeState.articleSlug && !matchedArticle && !(isOwner && previewArticle));
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#050507] text-slate-900 dark:text-slate-100 transition-colors duration-200">
+    <div className="min-h-screen bg-canvas text-ink theme-transition">
       <ScrollProgressBar />
       <DesktopCursor />
 
@@ -374,7 +557,7 @@ export default function App() {
       {saveError && isOwner && (
         <div
           role="alert"
-          className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-50 rounded-xl border border-rose-500/30 bg-white dark:bg-zinc-900 shadow-lg px-4 py-3 text-xs text-rose-700 dark:text-rose-300 flex items-start justify-between gap-3"
+          className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-50 rounded-xl border border-danger/35 bg-card shadow-lg px-4 py-3 text-xs text-[#DC2626] dark:text-[#EF4444] flex items-start justify-between gap-3"
         >
           <span>{saveError}</span>
           <button
@@ -431,12 +614,10 @@ export default function App() {
             onDownloadResume={handleDownloadResume}
             onCopyEmail={handleCopyEmail}
             emailCopied={emailCopied}
+            visitorStats={visitorStats}
           />
           <AboutSection profile={config.profile} />
-          <SkillsSection
-            categories={config.skillCategories}
-            plannedSkills={config.plannedSkills}
-          />
+          <SkillsSection categories={config.skillCategories} />
           <ProjectsSection
             projects={config.projects}
             onTrackProjectView={trackProjectView}
@@ -473,7 +654,7 @@ export default function App() {
           <ContactSection
             profile={config.profile}
             socialLinks={config.socialLinks}
-            onDownloadResume={handleDownloadResume}
+            onDownloadResume={() => void handleDownloadResume()}
             onCopyEmail={handleCopyEmail}
             emailCopied={emailCopied}
           />
@@ -490,7 +671,7 @@ export default function App() {
         onOwnerSignOut={() => void handleOwnerSignOut()}
         onClearAuthError={() => setAuthError('')}
         onOpenEditor={() => handleOpenEditor()}
-        onDownloadResume={handleDownloadResume}
+        onDownloadResume={() => void handleDownloadResume()}
       />
 
       <FloatingUtilityDock theme={theme} onToggleTheme={toggleTheme} />

@@ -13,6 +13,13 @@ service cloud.firestore {
         && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    function isValidVisitorId(id) {
+      return id is string
+        && id.size() >= 8
+        && id.size() <= 64
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
     function incoming() {
       return request.resource.data;
     }
@@ -142,6 +149,49 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidVisitorStats(data) {
+      return data.keys().hasAll([
+          'totalVisits',
+          'uniqueVisitors',
+          'lastVisitorId',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'totalVisits',
+          'uniqueVisitors',
+          'lastVisitorId',
+          'updatedAt'
+        ])
+        && data.totalVisits is int
+        && data.totalVisits >= 1
+        && data.uniqueVisitors is int
+        && data.uniqueVisitors >= 1
+        && data.uniqueVisitors <= data.totalVisits
+        && isValidVisitorId(data.lastVisitorId)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVisitorRecord(data, expectedVisitorId) {
+      return data.keys().hasAll([
+          'visitorId',
+          'visitCount',
+          'createdAt',
+          'lastSeenAt'
+        ])
+        && data.keys().hasOnly([
+          'visitorId',
+          'visitCount',
+          'createdAt',
+          'lastSeenAt'
+        ])
+        && isValidVisitorId(data.visitorId)
+        && data.visitorId == expectedVisitorId
+        && data.visitCount is int
+        && data.visitCount >= 1
+        && data.createdAt is timestamp
+        && data.lastSeenAt is timestamp;
+    }
+
     // Public portfolio singleton (`/portfolio/main`): readable via get by anyone, writable ONLY by verified owner
     match /portfolio/{docId} {
       allow get: if isValidId(docId) && docId == 'main';
@@ -176,6 +226,73 @@ service cloud.firestore {
       allow delete: if isOwnerAdmin()
         && isValidId(docId)
         && docId == 'main';
+    }
+
+    // Aggregate visitor counter (`/analytics/profile_visits`) — atomic +1 updates tied to VisitorRecord writes
+    match /analytics/{docId} {
+      allow get: if isValidId(docId) && docId == 'profile_visits';
+      allow list: if false;
+
+      allow create: if isValidId(docId)
+        && docId == 'profile_visits'
+        && isValidVisitorStats(incoming())
+        && incoming().totalVisits == 1
+        && incoming().uniqueVisitors == 1
+        && incoming().updatedAt == request.time
+        && getAfter(/databases/$(database)/documents/analytics_visitors/$(incoming().lastVisitorId)).data.lastSeenAt == request.time;
+
+      allow update: if isValidId(docId)
+        && docId == 'profile_visits'
+        && isValidVisitorStats(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'totalVisits',
+          'uniqueVisitors',
+          'lastVisitorId',
+          'updatedAt'
+        ])
+        && incoming().totalVisits == existing().totalVisits + 1
+        && incoming().updatedAt == request.time
+        && getAfter(/databases/$(database)/documents/analytics_visitors/$(incoming().lastVisitorId)).data.lastSeenAt == request.time
+        && (
+          isOwnerAdmin()
+          || (
+            incoming().uniqueVisitors == existing().uniqueVisitors
+          )
+          || (
+            incoming().uniqueVisitors == existing().uniqueVisitors + 1
+            && !exists(/databases/$(database)/documents/analytics_visitors/$(incoming().lastVisitorId))
+          )
+        );
+
+      allow delete: if isOwnerAdmin()
+        && isValidId(docId)
+        && docId == 'profile_visits';
+    }
+
+    // Privacy-conscious anonymous visitor session dedupe records (`/analytics_visitors/{visitorId}`)
+    match /analytics_visitors/{visitorId} {
+      allow get: if isValidVisitorId(visitorId);
+      allow list: if false;
+
+      allow create: if isValidVisitorId(visitorId)
+        && isValidVisitorRecord(incoming(), visitorId)
+        && incoming().visitCount == 1
+        && incoming().createdAt == request.time
+        && incoming().lastSeenAt == request.time;
+
+      allow update: if isValidVisitorId(visitorId)
+        && isValidVisitorRecord(incoming(), visitorId)
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'visitCount',
+          'lastSeenAt'
+        ])
+        && incoming().visitorId == existing().visitorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().visitCount == existing().visitCount + 1
+        && incoming().lastSeenAt == request.time;
+
+      allow delete: if isOwnerAdmin()
+        && isValidVisitorId(visitorId);
     }
 
     // Connection health check path used at boot

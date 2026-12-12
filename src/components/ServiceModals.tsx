@@ -196,22 +196,22 @@ export function ServiceDetailsModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="service-details-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-950/75 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/75 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#0D1017] shadow-2xl"
+        className="w-full max-w-3xl max-h-[90vh] overflow-hidden flex flex-col rounded-2xl border border-line bg-canvas dark:bg-card shadow-2xl theme-transition"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-6 sm:px-8 pt-6 sm:pt-7 pb-5 border-b border-slate-200 dark:border-zinc-800 flex items-start justify-between gap-4">
+        <div className="px-6 sm:px-8 pt-6 sm:pt-7 pb-5 border-b border-line flex items-start justify-between gap-4">
           <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-              <span className="font-mono text-blue-600 dark:text-blue-400 font-semibold tabular-nums">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+              <span className="font-mono text-brand dark:text-brand-soft font-semibold tabular-nums">
                 Service {service.code}
               </span>
               <span aria-hidden="true">·</span>
-              <span className="font-semibold text-slate-800 dark:text-slate-200 tabular-nums">
+              <span className="font-semibold text-ink tabular-nums">
                 {service.isFree
                   ? `Price: ${service.startingPrice}`
                   : `Starting Price: ${service.startingPrice}`}
@@ -219,11 +219,11 @@ export function ServiceDetailsModal({
             </div>
             <h3
               id="service-details-title"
-              className="font-display text-2xl sm:text-3xl font-bold text-slate-950 dark:text-white"
+              className="font-display text-2xl sm:text-3xl font-bold text-ink"
             >
               {service.title}
             </h3>
-            <p className="text-sm text-blue-600 dark:text-blue-400 font-medium">
+            <p className="text-sm text-brand dark:text-brand-soft font-medium">
               {service.tagline}
             </p>
           </div>
@@ -231,7 +231,7 @@ export function ServiceDetailsModal({
             type="button"
             onClick={onClose}
             aria-label="Close service details"
-            className="w-10 h-10 rounded-lg border border-slate-200 dark:border-zinc-800 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white shrink-0"
+            className="w-10 h-10 rounded-[10px] border border-line bg-surface flex items-center justify-center text-ink-muted hover:text-brand hover:border-brand transition-colors shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -239,124 +239,128 @@ export function ServiceDetailsModal({
 
         {/* Scrollable Details Body */}
         <div className="px-6 sm:px-8 py-6 overflow-y-auto space-y-6">
-
-        {/* Description */}
-        <div className="space-y-2">
-          <h4 className="text-xs font-semibold tracking-wider text-slate-900 dark:text-slate-100">
-            Overview
-          </h4>
-          <p className="text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
-            {service.fullDescription}
-          </p>
-        </div>
-
-        {/* Two Column Breakdown: What I Offer + What You Receive */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
-          <div className="space-y-3">
-            <h4 className="text-xs font-semibold tracking-wider text-slate-900 dark:text-slate-100">
-              What I Offer
+          {/* Description */}
+          <div className="space-y-2">
+            <h4 className="text-xs font-semibold tracking-wider text-ink">
+              Overview
             </h4>
-            <ul className="space-y-2">
-              {service.features.map((item) => (
-                <li
-                  key={item}
-                  className="flex items-start gap-2.5 text-sm text-slate-600 dark:text-slate-300"
-                >
-                  <Check
-                    className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5"
-                    aria-hidden="true"
-                  />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
+            <p className="text-sm sm:text-base text-ink-muted leading-relaxed">
+              {service.fullDescription}
+            </p>
           </div>
 
-          <div className="space-y-3">
-            <h4 className="text-xs font-semibold tracking-wider text-slate-900 dark:text-slate-100">
-              What You Will Receive
+          {/* Two Column Breakdown: What I Offer + What You Receive */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+            <div className="space-y-3">
+              <h4 className="text-xs font-semibold tracking-wider text-ink">
+                What I Offer
+              </h4>
+              <ul className="space-y-2">
+                {service.features.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-2.5 text-sm text-ink-muted"
+                  >
+                    <Check
+                      className="w-4 h-4 text-brand shrink-0 mt-0.5"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="space-y-3">
+              <h4 className="text-xs font-semibold tracking-wider text-ink">
+                What You Will Receive
+              </h4>
+              <ul className="space-y-2">
+                {service.deliverables.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-2.5 text-sm text-ink-muted"
+                  >
+                    <CheckCircle2
+                      className="w-4 h-4 text-[#15803D] dark:text-[#22C55E] shrink-0 mt-0.5"
+                      aria-hidden="true"
+                    />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* Technologies & Tools */}
+          <div className="pt-4 border-t border-line space-y-2">
+            <h4 className="text-xs font-semibold tracking-wider text-ink">
+              Technologies &amp; Tools
             </h4>
-            <ul className="space-y-2">
-              {service.deliverables.map((item) => (
+            <p className="font-mono text-xs sm:text-sm text-ink-muted leading-relaxed">
+              {service.technologies.join(' · ')}
+            </p>
+          </div>
+
+          {/* Development Process */}
+          <div className="pt-4 border-t border-line space-y-3">
+            <h4 className="text-xs font-semibold tracking-wider text-ink">
+              Development Process
+            </h4>
+            <ol className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {service.processSummary.map((step, idx) => (
                 <li
-                  key={item}
-                  className="flex items-start gap-2.5 text-sm text-slate-600 dark:text-slate-300"
+                  key={step}
+                  className="flex items-baseline gap-2.5 text-sm text-ink-muted"
                 >
-                  <CheckCircle2
-                    className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5"
-                    aria-hidden="true"
-                  />
-                  <span>{item}</span>
+                  <span className="font-mono text-xs font-semibold text-brand dark:text-brand-soft tabular-nums shrink-0">
+                    0{idx + 1}.
+                  </span>
+                  <span>{step}</span>
                 </li>
               ))}
-            </ul>
+            </ol>
           </div>
-        </div>
 
-        {/* Technologies & Tools */}
-        <div className="pt-4 border-t border-slate-200 dark:border-zinc-800 space-y-2">
-          <h4 className="text-xs font-semibold tracking-wider text-slate-900 dark:text-slate-100">
-            Technologies &amp; Tools
-          </h4>
-          <p className="font-mono text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-            {service.technologies.join(' · ')}
-          </p>
-        </div>
-
-        {/* Development Process */}
-        <div className="pt-4 border-t border-slate-200 dark:border-zinc-800 space-y-3">
-          <h4 className="text-xs font-semibold tracking-wider text-slate-900 dark:text-slate-100">
-            Development Process
-          </h4>
-          <ol className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {service.processSummary.map((step, idx) => (
-              <li
-                key={step}
-                className="flex items-baseline gap-2.5 text-sm text-slate-700 dark:text-slate-300"
+          {/* Timeline & Starting Price */}
+          <div className="pt-4 border-t border-line grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1">
+              <p className="text-xs text-ink-muted flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-brand" aria-hidden="true" />
+                <span>Estimated Delivery Timeline</span>
+              </p>
+              <p className="text-sm font-medium text-ink">
+                {service.estimatedTimeline}
+              </p>
+            </div>
+            <div className="space-y-1">
+              <p className="text-xs text-ink-muted">
+                {service.isFree ? 'Consultation Fee' : 'Starting Price'}
+              </p>
+              <p
+                className={`font-display text-xl font-bold tabular-nums ${
+                  service.isFree
+                    ? 'text-[#15803D] dark:text-[#22C55E]'
+                    : 'text-brand'
+                }`}
               >
-                <span className="font-mono text-xs font-semibold text-blue-600 dark:text-blue-400 tabular-nums shrink-0">
-                  0{idx + 1}.
-                </span>
-                <span>{step}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-
-        {/* Timeline & Starting Price */}
-        <div className="pt-4 border-t border-slate-200 dark:border-zinc-800 grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="space-y-1">
-            <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Estimated Delivery Timeline</span>
-            </p>
-            <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
-              {service.estimatedTimeline}
-            </p>
+                {service.startingPrice}
+              </p>
+              <p className="text-xs text-ink-muted">
+                {service.scopeNote
+                  ? service.scopeNote
+                  : 'Final quotation depends on features, integrations, and complexity.'}
+              </p>
+            </div>
           </div>
-          <div className="space-y-1">
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              {service.isFree ? 'Consultation Fee' : 'Starting Price'}
-            </p>
-            <p className="font-display text-xl font-bold text-slate-950 dark:text-white tabular-nums">
-              {service.startingPrice}
-            </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              {service.scopeNote
-                ? service.scopeNote
-                : 'Final quotation depends on features, integrations, and complexity.'}
-            </p>
-          </div>
-        </div>
-
         </div>
 
         {/* Sticky CTA Footer */}
-        <div className="px-6 sm:px-8 py-4 border-t border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] flex flex-wrap items-center justify-between gap-3">
+        <div className="px-6 sm:px-8 py-4 border-t border-line bg-surface flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 rounded-lg border border-slate-300 dark:border-zinc-700 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300"
+            className="btn-secondary px-4 py-2.5 text-xs sm:text-sm font-semibold"
           >
             Close
           </button>
@@ -365,7 +369,7 @@ export function ServiceDetailsModal({
             <button
               type="button"
               onClick={onOpenConsultation}
-              className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors"
+              className="btn-primary px-5 py-2.5 text-sm font-semibold inline-flex items-center gap-2"
             >
               <Compass className="w-4 h-4" aria-hidden="true" />
               <span>Discuss Your Idea</span>
@@ -374,7 +378,7 @@ export function ServiceDetailsModal({
             <button
               type="button"
               onClick={() => onHireService(service.id as PaidServiceId)}
-              className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors"
+              className="btn-primary px-5 py-2.5 text-sm font-semibold inline-flex items-center gap-2"
             >
               <span>Hire Me</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -520,37 +524,40 @@ export function ProjectInquiryModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="project-inquiry-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-950/75 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/75 backdrop-blur-sm"
       onClick={onClose}
     >
       <form
         onSubmit={handleSubmit}
         noValidate
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-3xl max-h-[92vh] overflow-hidden flex flex-col rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#0D1017] shadow-2xl"
+        className="w-full max-w-3xl max-h-[92vh] overflow-hidden flex flex-col rounded-2xl border border-line bg-canvas dark:bg-card shadow-2xl theme-transition"
       >
         {/* Modal Header */}
-        <div className="px-6 py-5 border-b border-slate-200 dark:border-zinc-800 flex items-start justify-between gap-4">
+        <div className="px-6 py-5 border-b border-line flex items-start justify-between gap-4">
           <div className="space-y-1">
-            <p className="text-xs font-semibold tracking-wider text-blue-600 dark:text-blue-400">
+            <p className="text-xs font-semibold tracking-wider text-brand dark:text-brand-soft">
               Start a Project
             </p>
             <h3
               id="project-inquiry-title"
-              className="font-display text-xl sm:text-2xl font-bold text-slate-950 dark:text-white"
+              className="font-display text-xl sm:text-2xl font-bold text-ink"
             >
               Hire Me / Project Request
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-ink-muted">
               Selected: {selectedService.title} (Starting at{' '}
-              {selectedService.startingPrice})
+              <span className="font-semibold text-brand">
+                {selectedService.startingPrice}
+              </span>
+              )
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close project request form"
-            className="w-10 h-10 rounded-lg border border-slate-200 dark:border-zinc-800 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white shrink-0"
+            className="w-10 h-10 rounded-[10px] border border-line bg-surface flex items-center justify-center text-ink-muted hover:text-brand hover:border-brand transition-colors shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -578,7 +585,7 @@ export function ProjectInquiryModal({
             <div className="space-y-1.5">
               <label
                 htmlFor="inquiry-full-name"
-                className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                className="block text-xs font-semibold text-ink"
               >
                 Full Name *
               </label>
@@ -591,10 +598,10 @@ export function ProjectInquiryModal({
                   setForm((prev) => ({ ...prev, fullName: e.target.value }))
                 }
                 placeholder="Your full name"
-                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-blue-500"
+                className="input-token w-full px-3.5 py-2.5 rounded-[10px] text-sm"
               />
               {errors.fullName && (
-                <p className="text-xs text-rose-600 dark:text-rose-400">
+                <p className="text-xs text-[#DC2626] dark:text-[#EF4444]">
                   {errors.fullName}
                 </p>
               )}
@@ -603,7 +610,7 @@ export function ProjectInquiryModal({
             <div className="space-y-1.5">
               <label
                 htmlFor="inquiry-email"
-                className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                className="block text-xs font-semibold text-ink"
               >
                 Email Address *
               </label>
@@ -616,10 +623,10 @@ export function ProjectInquiryModal({
                   setForm((prev) => ({ ...prev, email: e.target.value }))
                 }
                 placeholder="you@example.com"
-                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-blue-500"
+                className="input-token w-full px-3.5 py-2.5 rounded-[10px] text-sm"
               />
               {errors.email && (
-                <p className="text-xs text-rose-600 dark:text-rose-400">
+                <p className="text-xs text-[#DC2626] dark:text-[#EF4444]">
                   {errors.email}
                 </p>
               )}
@@ -628,7 +635,7 @@ export function ProjectInquiryModal({
             <div className="space-y-1.5">
               <label
                 htmlFor="inquiry-phone"
-                className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                className="block text-xs font-semibold text-ink"
               >
                 Phone / WhatsApp Number *
               </label>
@@ -641,10 +648,10 @@ export function ProjectInquiryModal({
                   setForm((prev) => ({ ...prev, phone: e.target.value }))
                 }
                 placeholder="+91 98765 43210"
-                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-blue-500"
+                className="input-token w-full px-3.5 py-2.5 rounded-[10px] text-sm"
               />
               {errors.phone && (
-                <p className="text-xs text-rose-600 dark:text-rose-400">
+                <p className="text-xs text-[#DC2626] dark:text-[#EF4444]">
                   {errors.phone}
                 </p>
               )}
@@ -656,7 +663,7 @@ export function ProjectInquiryModal({
             <div className="space-y-1.5">
               <label
                 htmlFor="inquiry-service"
-                className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                className="block text-xs font-semibold text-ink"
               >
                 Select Service *
               </label>
@@ -669,7 +676,7 @@ export function ProjectInquiryModal({
                     serviceId: e.target.value as PaidServiceId,
                   }))
                 }
-                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-blue-500"
+                className="input-token w-full px-3.5 py-2.5 rounded-[10px] text-sm"
               >
                 {PAID_SERVICES.map((svc) => (
                   <option key={svc.id} value={svc.id}>
@@ -678,7 +685,7 @@ export function ProjectInquiryModal({
                 ))}
               </select>
               {errors.serviceId && (
-                <p className="text-xs text-rose-600 dark:text-rose-400">
+                <p className="text-xs text-[#DC2626] dark:text-[#EF4444]">
                   {errors.serviceId}
                 </p>
               )}
@@ -687,7 +694,7 @@ export function ProjectInquiryModal({
             <div className="space-y-1.5">
               <label
                 htmlFor="inquiry-project-title"
-                className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                className="block text-xs font-semibold text-ink"
               >
                 Project Title *
               </label>
@@ -700,10 +707,10 @@ export function ProjectInquiryModal({
                   setForm((prev) => ({ ...prev, projectTitle: e.target.value }))
                 }
                 placeholder="e.g. Portfolio Website or Campus Utility App"
-                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-blue-500"
+                className="input-token w-full px-3.5 py-2.5 rounded-[10px] text-sm"
               />
               {errors.projectTitle && (
-                <p className="text-xs text-rose-600 dark:text-rose-400">
+                <p className="text-xs text-[#DC2626] dark:text-[#EF4444]">
                   {errors.projectTitle}
                 </p>
               )}
@@ -714,7 +721,7 @@ export function ProjectInquiryModal({
           <div className="space-y-1.5">
             <label
               htmlFor="inquiry-requirements"
-              className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+              className="block text-xs font-semibold text-ink"
             >
               Project Description / Requirements *
             </label>
@@ -727,10 +734,10 @@ export function ProjectInquiryModal({
                 setForm((prev) => ({ ...prev, requirements: e.target.value }))
               }
               placeholder="Share key features, target users, reference ideas, or integrations you need..."
-              className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-blue-500 resize-y"
+              className="input-token w-full px-3.5 py-2.5 rounded-[10px] text-sm resize-y"
             />
             {errors.requirements && (
-              <p className="text-xs text-rose-600 dark:text-rose-400">
+              <p className="text-xs text-[#DC2626] dark:text-[#EF4444]">
                 {errors.requirements}
               </p>
             )}
@@ -741,7 +748,7 @@ export function ProjectInquiryModal({
             <div className="space-y-1.5">
               <label
                 htmlFor="inquiry-budget"
-                className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                className="block text-xs font-semibold text-ink"
               >
                 Estimated Budget *
               </label>
@@ -751,7 +758,7 @@ export function ProjectInquiryModal({
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, budget: e.target.value }))
                 }
-                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-blue-500"
+                className="input-token w-full px-3.5 py-2.5 rounded-[10px] text-sm"
               >
                 {BUDGET_OPTIONS.map((opt) => (
                   <option key={opt} value={opt}>
@@ -760,7 +767,7 @@ export function ProjectInquiryModal({
                 ))}
               </select>
               {errors.budget && (
-                <p className="text-xs text-rose-600 dark:text-rose-400">
+                <p className="text-xs text-[#DC2626] dark:text-[#EF4444]">
                   {errors.budget}
                 </p>
               )}
@@ -769,7 +776,7 @@ export function ProjectInquiryModal({
             <div className="space-y-1.5">
               <label
                 htmlFor="inquiry-timeline"
-                className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                className="block text-xs font-semibold text-ink"
               >
                 Preferred Delivery Timeline *
               </label>
@@ -779,7 +786,7 @@ export function ProjectInquiryModal({
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, timeline: e.target.value }))
                 }
-                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-blue-500"
+                className="input-token w-full px-3.5 py-2.5 rounded-[10px] text-sm"
               >
                 {TIMELINE_OPTIONS.map((opt) => (
                   <option key={opt} value={opt}>
@@ -788,7 +795,7 @@ export function ProjectInquiryModal({
                 ))}
               </select>
               {errors.timeline && (
-                <p className="text-xs text-rose-600 dark:text-rose-400">
+                <p className="text-xs text-[#DC2626] dark:text-[#EF4444]">
                   {errors.timeline}
                 </p>
               )}
@@ -799,7 +806,7 @@ export function ProjectInquiryModal({
           <div className="space-y-1.5">
             <label
               htmlFor="inquiry-additional"
-              className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+              className="block text-xs font-semibold text-ink"
             >
               Additional Information (Optional)
             </label>
@@ -811,31 +818,29 @@ export function ProjectInquiryModal({
                 setForm((prev) => ({ ...prev, additionalInfo: e.target.value }))
               }
               placeholder="Reference links, preferred design style, or questions..."
-              className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-blue-500 resize-y"
+              className="input-token w-full px-3.5 py-2.5 rounded-[10px] text-sm resize-y"
             />
           </div>
 
-          {/* 5. Pricing Summary Before Submission */}
-          <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] p-4 space-y-2.5">
+          {/* Pricing Summary Before Submission */}
+          <div className="rounded-xl border border-line bg-surface p-4 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs font-semibold text-slate-900 dark:text-white">
-                Pricing Summary
-              </p>
+              <p className="text-xs font-semibold text-ink">Pricing Summary</p>
               <button
                 type="button"
                 onClick={onSwitchToFreeConsultation}
-                className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline"
+                className="text-xs font-medium text-brand dark:text-brand-soft hover:underline"
               >
                 Not sure yet? Book Free Consultation (₹0)
               </button>
             </div>
-            <ul className="space-y-1 text-xs text-slate-600 dark:text-slate-300">
+            <ul className="space-y-1 text-xs text-ink-muted">
               {PAID_SERVICES.map((svc) => (
                 <li
                   key={svc.id}
                   className={`flex items-center justify-between gap-3 ${
                     svc.id === form.serviceId
-                      ? 'font-semibold text-blue-700 dark:text-blue-400'
+                      ? 'font-semibold text-brand dark:text-brand-soft'
                       : ''
                   }`}
                 >
@@ -846,10 +851,10 @@ export function ProjectInquiryModal({
                 </li>
               ))}
             </ul>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed pt-2 border-t border-slate-200/80 dark:border-zinc-800/80">
+            <p className="text-[11px] text-ink-muted leading-relaxed pt-2 border-t border-line">
               Starting prices are not fixed for every project — final pricing
               depends on complexity, features, integrations, and requirements.{' '}
-              <strong className="font-medium text-slate-700 dark:text-slate-300">
+              <strong className="font-medium text-ink">
                 Every project is unique. Share your requirements, and I&apos;ll
                 provide a suitable quotation.
               </strong>
@@ -860,7 +865,7 @@ export function ProjectInquiryModal({
           {submitState === 'success' && (
             <div
               role="status"
-              className="rounded-lg border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50 dark:bg-emerald-950/30 p-3.5 flex items-center gap-2.5 text-sm text-emerald-800 dark:text-emerald-300"
+              className="rounded-lg border border-[#22C55E]/35 bg-[#22C55E]/10 p-3.5 flex items-center gap-2.5 text-sm text-[#15803D] dark:text-[#22C55E]"
             >
               <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{feedbackMessage}</span>
@@ -870,7 +875,7 @@ export function ProjectInquiryModal({
           {submitState === 'error' && feedbackMessage && (
             <div
               role="alert"
-              className="rounded-lg border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 p-3.5 space-y-2.5 text-sm text-rose-800 dark:text-rose-300"
+              className="rounded-lg border border-[#EF4444]/35 bg-[#EF4444]/10 p-3.5 space-y-2.5 text-sm text-[#DC2626] dark:text-[#EF4444]"
             >
               <div className="flex items-start gap-2.5">
                 <AlertCircle
@@ -883,7 +888,7 @@ export function ProjectInquiryModal({
                 {mailtoUrl && (
                   <a
                     href={mailtoUrl}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EF4444] hover:bg-[#DC2626] text-white text-xs font-semibold transition-colors"
                   >
                     <Send className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Open in Email App</span>
@@ -894,7 +899,7 @@ export function ProjectInquiryModal({
                     href={whatsappUrlReady}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-semibold transition-colors"
                   >
                     <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Send via WhatsApp</span>
@@ -907,7 +912,7 @@ export function ProjectInquiryModal({
           {whatsappUrlReady && submitState !== 'error' && (
             <div
               role="status"
-              className="rounded-lg border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50 dark:bg-emerald-950/30 p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-emerald-800 dark:text-emerald-300"
+              className="rounded-lg border border-[#22C55E]/35 bg-[#22C55E]/10 p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-[#15803D] dark:text-[#22C55E]"
             >
               <span>
                 Pre-filled WhatsApp message generated with your selected service
@@ -917,7 +922,7 @@ export function ProjectInquiryModal({
                 href={whatsappUrlReady}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-semibold whitespace-nowrap"
               >
                 <span>Open WhatsApp Chat</span>
                 <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -928,7 +933,7 @@ export function ProjectInquiryModal({
           {whatsappMissingNotice && (
             <div
               role="alert"
-              className="rounded-lg border border-amber-300 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/30 p-3.5 text-xs sm:text-sm text-amber-900 dark:text-amber-200"
+              className="rounded-lg border border-brand/40 bg-brand/10 p-3.5 text-xs sm:text-sm text-ink"
             >
               WhatsApp number placeholder: Configure a valid{' '}
               <code>https://wa.me/&lt;number&gt;</code> entry in{' '}
@@ -939,11 +944,11 @@ export function ProjectInquiryModal({
         </div>
 
         {/* Footer Actions */}
-        <div className="px-6 py-4 border-t border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] flex flex-wrap items-center justify-between gap-3">
+        <div className="px-6 py-4 border-t border-line bg-surface flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 rounded-lg border border-slate-300 dark:border-zinc-700 text-xs font-semibold text-slate-700 dark:text-slate-300"
+            className="btn-secondary px-4 py-2.5 text-xs font-semibold"
           >
             Cancel
           </button>
@@ -952,7 +957,7 @@ export function ProjectInquiryModal({
             <button
               type="button"
               onClick={handleWhatsAppAction}
-              className="min-h-[40px] px-4 py-2 rounded-lg border border-emerald-600/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs sm:text-sm font-semibold transition-colors inline-flex items-center gap-2 whitespace-nowrap"
+              className="min-h-[40px] px-4 py-2 rounded-[11px] border border-[#22C55E]/40 bg-[#22C55E]/10 hover:bg-[#22C55E]/20 text-[#15803D] dark:text-[#22C55E] text-xs sm:text-sm font-semibold transition-colors inline-flex items-center gap-2 whitespace-nowrap"
             >
               <MessageCircle className="w-4 h-4" aria-hidden="true" />
               <span>Contact Me on WhatsApp</span>
@@ -961,7 +966,7 @@ export function ProjectInquiryModal({
             <button
               type="submit"
               disabled={submitState === 'submitting'}
-              className="min-h-[40px] px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-xs sm:text-sm font-semibold transition-colors inline-flex items-center gap-2 whitespace-nowrap"
+              className="btn-primary min-h-[40px] px-5 py-2 disabled:opacity-60 text-xs sm:text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap"
             >
               {submitState === 'submitting' ? (
                 <>
@@ -1104,27 +1109,27 @@ export function FreeConsultationModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="free-consultation-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-950/75 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/75 backdrop-blur-sm"
       onClick={onClose}
     >
       <form
         onSubmit={handleSubmit}
         noValidate
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl max-h-[92vh] overflow-hidden flex flex-col rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#0D1017] shadow-2xl"
+        className="w-full max-w-2xl max-h-[92vh] overflow-hidden flex flex-col rounded-2xl border border-line bg-canvas dark:bg-card shadow-2xl theme-transition"
       >
-        <div className="px-6 py-5 border-b border-slate-200 dark:border-zinc-800 flex items-start justify-between gap-4">
+        <div className="px-6 py-5 border-b border-line flex items-start justify-between gap-4">
           <div className="space-y-1">
-            <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
+            <p className="text-xs font-semibold text-[#15803D] dark:text-[#22C55E] tabular-nums">
               FREE — ₹0 · No Payment or Commitment Required
             </p>
             <h3
               id="free-consultation-title"
-              className="font-display text-xl sm:text-2xl font-bold text-slate-950 dark:text-white"
+              className="font-display text-xl sm:text-2xl font-bold text-ink"
             >
               Free Consultation &amp; Project Guidance
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-ink-muted">
               Not sure where to start? Let&apos;s discuss your idea for FREE!
             </p>
           </div>
@@ -1132,7 +1137,7 @@ export function FreeConsultationModal({
             type="button"
             onClick={onClose}
             aria-label="Close free consultation form"
-            className="w-10 h-10 rounded-lg border border-slate-200 dark:border-zinc-800 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:hover:text-white shrink-0"
+            className="w-10 h-10 rounded-[10px] border border-line bg-surface flex items-center justify-center text-ink-muted hover:text-brand hover:border-brand transition-colors shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -1157,7 +1162,7 @@ export function FreeConsultationModal({
             <div className="space-y-1.5">
               <label
                 htmlFor="consult-full-name"
-                className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                className="block text-xs font-semibold text-ink"
               >
                 Full Name *
               </label>
@@ -1170,10 +1175,10 @@ export function FreeConsultationModal({
                   setForm((prev) => ({ ...prev, fullName: e.target.value }))
                 }
                 placeholder="Your full name"
-                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-blue-500"
+                className="input-token w-full px-3.5 py-2.5 rounded-[10px] text-sm"
               />
               {errors.fullName && (
-                <p className="text-xs text-rose-600 dark:text-rose-400">
+                <p className="text-xs text-[#DC2626] dark:text-[#EF4444]">
                   {errors.fullName}
                 </p>
               )}
@@ -1182,7 +1187,7 @@ export function FreeConsultationModal({
             <div className="space-y-1.5">
               <label
                 htmlFor="consult-contact"
-                className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+                className="block text-xs font-semibold text-ink"
               >
                 Email or WhatsApp Number *
               </label>
@@ -1195,10 +1200,10 @@ export function FreeConsultationModal({
                   setForm((prev) => ({ ...prev, contact: e.target.value }))
                 }
                 placeholder="you@example.com or +91 98765 43210"
-                className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-blue-500"
+                className="input-token w-full px-3.5 py-2.5 rounded-[10px] text-sm"
               />
               {errors.contact && (
-                <p className="text-xs text-rose-600 dark:text-rose-400">
+                <p className="text-xs text-[#DC2626] dark:text-[#EF4444]">
                   {errors.contact}
                 </p>
               )}
@@ -1208,7 +1213,7 @@ export function FreeConsultationModal({
           <div className="space-y-1.5">
             <label
               htmlFor="consult-guidance-type"
-              className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+              className="block text-xs font-semibold text-ink"
             >
               Type of Guidance Needed *
             </label>
@@ -1221,7 +1226,7 @@ export function FreeConsultationModal({
                   guidanceType: e.target.value as GuidanceTopic,
                 }))
               }
-              className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-blue-500"
+              className="input-token w-full px-3.5 py-2.5 rounded-[10px] text-sm"
             >
               {GUIDANCE_TOPICS.map((topic) => (
                 <option key={topic} value={topic}>
@@ -1230,7 +1235,7 @@ export function FreeConsultationModal({
               ))}
             </select>
             {errors.guidanceType && (
-              <p className="text-xs text-rose-600 dark:text-rose-400">
+              <p className="text-xs text-[#DC2626] dark:text-[#EF4444]">
                 {errors.guidanceType}
               </p>
             )}
@@ -1239,7 +1244,7 @@ export function FreeConsultationModal({
           <div className="space-y-1.5">
             <label
               htmlFor="consult-idea"
-              className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
+              className="block text-xs font-semibold text-ink"
             >
               Your Idea / Question *
             </label>
@@ -1252,22 +1257,22 @@ export function FreeConsultationModal({
                 setForm((prev) => ({ ...prev, ideaQuestion: e.target.value }))
               }
               placeholder="Tell me what you're thinking of building or where you'd like technical guidance..."
-              className="w-full px-3.5 py-2.5 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-blue-500 resize-y"
+              className="input-token w-full px-3.5 py-2.5 rounded-[10px] text-sm resize-y"
             />
             {errors.ideaQuestion && (
-              <p className="text-xs text-rose-600 dark:text-rose-400">
+              <p className="text-xs text-[#DC2626] dark:text-[#EF4444]">
                 {errors.ideaQuestion}
               </p>
             )}
           </div>
 
-          <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] p-4 space-y-1.5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-            <p className="font-semibold text-slate-900 dark:text-white">
+          <div className="rounded-xl border border-line bg-surface p-4 space-y-1.5 text-xs text-ink-muted leading-relaxed">
+            <p className="font-semibold text-ink">
               &ldquo;Every great project starts with a conversation. Let&apos;s
               discuss your idea, explore possibilities, and find the right
               direction — completely FREE!&rdquo;
             </p>
-            <p className="text-slate-500 dark:text-slate-400">
+            <p className="text-ink-muted">
               Free consultation covers initial discussion and basic guidance, not
               complete project development or unlimited technical support.
             </p>
@@ -1276,7 +1281,7 @@ export function FreeConsultationModal({
           {submitState === 'success' && (
             <div
               role="status"
-              className="rounded-lg border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50 dark:bg-emerald-950/30 p-3.5 flex items-center gap-2.5 text-sm text-emerald-800 dark:text-emerald-300"
+              className="rounded-lg border border-[#22C55E]/35 bg-[#22C55E]/10 p-3.5 flex items-center gap-2.5 text-sm text-[#15803D] dark:text-[#22C55E]"
             >
               <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{feedbackMessage}</span>
@@ -1286,7 +1291,7 @@ export function FreeConsultationModal({
           {submitState === 'error' && feedbackMessage && (
             <div
               role="alert"
-              className="rounded-lg border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/30 p-3.5 space-y-2.5 text-sm text-rose-800 dark:text-rose-300"
+              className="rounded-lg border border-[#EF4444]/35 bg-[#EF4444]/10 p-3.5 space-y-2.5 text-sm text-[#DC2626] dark:text-[#EF4444]"
             >
               <div className="flex items-start gap-2.5">
                 <AlertCircle
@@ -1299,7 +1304,7 @@ export function FreeConsultationModal({
                 {mailtoUrl && (
                   <a
                     href={mailtoUrl}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EF4444] hover:bg-[#DC2626] text-white text-xs font-semibold transition-colors"
                   >
                     <Send className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Open in Email App</span>
@@ -1310,7 +1315,7 @@ export function FreeConsultationModal({
                     href={whatsappUrlReady}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-semibold transition-colors"
                   >
                     <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Start Free Discussion</span>
@@ -1323,7 +1328,7 @@ export function FreeConsultationModal({
           {whatsappUrlReady && submitState !== 'error' && (
             <div
               role="status"
-              className="rounded-lg border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50 dark:bg-emerald-950/30 p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-emerald-800 dark:text-emerald-300"
+              className="rounded-lg border border-[#22C55E]/35 bg-[#22C55E]/10 p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-[#15803D] dark:text-[#22C55E]"
             >
               <span>
                 Your free consultation message is ready for WhatsApp.
@@ -1332,7 +1337,7 @@ export function FreeConsultationModal({
                 href={whatsappUrlReady}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-semibold whitespace-nowrap"
               >
                 <span>Open WhatsApp Chat</span>
                 <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1343,7 +1348,7 @@ export function FreeConsultationModal({
           {whatsappMissingNotice && (
             <div
               role="alert"
-              className="rounded-lg border border-amber-300 dark:border-amber-800/60 bg-amber-50 dark:bg-amber-950/30 p-3.5 text-xs sm:text-sm text-amber-900 dark:text-amber-200"
+              className="rounded-lg border border-brand/40 bg-brand/10 p-3.5 text-xs sm:text-sm text-ink"
             >
               WhatsApp number placeholder: Configure a valid{' '}
               <code>https://wa.me/&lt;number&gt;</code> entry in{' '}
@@ -1352,11 +1357,11 @@ export function FreeConsultationModal({
           )}
         </div>
 
-        <div className="px-6 py-4 border-t border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] flex flex-wrap items-center justify-between gap-3">
+        <div className="px-6 py-4 border-t border-line bg-surface flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 rounded-lg border border-slate-300 dark:border-zinc-700 text-xs font-semibold text-slate-700 dark:text-slate-300"
+            className="btn-secondary px-4 py-2.5 text-xs font-semibold"
           >
             Cancel
           </button>
@@ -1365,7 +1370,7 @@ export function FreeConsultationModal({
             <button
               type="button"
               onClick={handleStartWhatsAppDiscussion}
-              className="min-h-[40px] px-4 py-2 rounded-lg border border-emerald-600/40 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-xs sm:text-sm font-semibold transition-colors inline-flex items-center gap-2 whitespace-nowrap"
+              className="min-h-[40px] px-4 py-2 rounded-[11px] border border-[#22C55E]/40 bg-[#22C55E]/10 hover:bg-[#22C55E]/20 text-[#15803D] dark:text-[#22C55E] text-xs sm:text-sm font-semibold transition-colors inline-flex items-center gap-2 whitespace-nowrap"
             >
               <MessageCircle className="w-4 h-4" aria-hidden="true" />
               <span>Start Free Discussion</span>
@@ -1374,7 +1379,7 @@ export function FreeConsultationModal({
             <button
               type="submit"
               disabled={submitState === 'submitting'}
-              className="min-h-[40px] px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-xs sm:text-sm font-semibold transition-colors inline-flex items-center gap-2 whitespace-nowrap"
+              className="btn-primary min-h-[40px] px-5 py-2 disabled:opacity-60 text-xs sm:text-sm font-semibold inline-flex items-center gap-2 whitespace-nowrap"
             >
               {submitState === 'submitting' ? (
                 <>

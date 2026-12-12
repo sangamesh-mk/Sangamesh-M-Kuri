@@ -280,18 +280,18 @@ export function ArticleManagerModal({
         aria-modal="true"
         aria-labelledby="article-manager-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-4xl rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#0D1017] shadow-2xl max-h-[90vh] flex flex-col overflow-hidden"
+        className="w-full max-w-4xl rounded-2xl border border-line bg-canvas dark:bg-card shadow-2xl max-h-[90vh] flex flex-col overflow-hidden theme-transition"
       >
         {/* Header */}
-        <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-slate-200 dark:border-zinc-800">
+        <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-line">
           <div>
             <h3
               id="article-manager-title"
-              className="font-display text-lg font-bold text-slate-950 dark:text-white"
+              className="font-display text-lg font-bold text-ink"
             >
               {editingPost ? 'Article Editor' : 'Manage Technical Articles'}
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-ink-muted">
               Create drafts, edit content, attach cover images, preview layouts,
               and publish or unpublish anytime.
             </p>
@@ -300,7 +300,7 @@ export function ArticleManagerModal({
             type="button"
             onClick={onClose}
             aria-label="Close article manager"
-            className="w-9 h-9 rounded-lg border border-slate-200 dark:border-zinc-800 flex items-center justify-center text-slate-600 dark:text-slate-300"
+            className="w-9 h-9 rounded-[10px] border border-line bg-surface flex items-center justify-center text-ink-muted hover:text-brand hover:border-brand transition-colors"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -323,10 +323,10 @@ export function ArticleManagerModal({
                       key={key}
                       type="button"
                       onClick={() => setListFilter(key)}
-                      className={`px-3 py-1.5 rounded-md text-xs font-semibold border transition-colors ${
+                      className={`px-3 py-1.5 rounded-[10px] text-xs font-semibold border transition-colors ${
                         listFilter === key
-                          ? 'bg-blue-600 text-white border-blue-600'
-                          : 'border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-slate-300 hover:border-slate-400'
+                          ? 'bg-brand text-white border-brand'
+                          : 'border-line bg-surface text-ink-muted hover:border-brand hover:text-brand'
                       }`}
                     >
                       {label}
@@ -337,7 +337,7 @@ export function ArticleManagerModal({
                 <button
                   type="button"
                   onClick={startCreateNew}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors"
+                  className="btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold"
                 >
                   <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>New Article</span>
@@ -345,14 +345,14 @@ export function ArticleManagerModal({
               </div>
 
               {visibleList.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-slate-300 dark:border-zinc-700 p-8 text-center space-y-2">
-                  <p className="text-sm text-slate-600 dark:text-slate-300">
+                <div className="rounded-xl border border-dashed border-line p-8 text-center space-y-2">
+                  <p className="text-sm text-ink-muted">
                     No {listFilter === 'all' ? '' : listFilter} articles yet.
                   </p>
                   <button
                     type="button"
                     onClick={startCreateNew}
-                    className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+                    className="text-xs font-semibold text-brand dark:text-brand-soft hover:underline"
                   >
                     Create your first article
                   </button>
@@ -365,25 +365,25 @@ export function ArticleManagerModal({
                       <div
                         key={post.id}
                         data-testid={`manager-row-${post.id}`}
-                        className="p-4 rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-[#090B10] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                        className="p-4 rounded-xl border border-line bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                       >
                         <div className="space-y-1 min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
                             <span
-                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold border ${
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border ${
                                 isPublished
-                                  ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border-emerald-500/25'
-                                  : 'bg-amber-500/12 text-amber-700 dark:text-amber-400 border-amber-500/25'
+                                  ? 'bg-[#22C55E]/12 text-[#15803D] dark:text-[#22C55E] border-[#22C55E]/30'
+                                  : 'bg-brand/12 text-brand dark:text-brand-soft border-brand/30'
                               }`}
                             >
                               {isPublished ? 'Published' : 'Draft'}
                             </span>
-                            <span className="text-xs text-slate-500 dark:text-slate-400">
+                            <span className="text-xs text-ink-muted">
                               {post.category} · {post.publishedAt} ·{' '}
                               {post.readTime}
                             </span>
                           </div>
-                          <h4 className="font-display text-sm sm:text-base font-semibold text-slate-950 dark:text-white truncate">
+                          <h4 className="font-display text-sm sm:text-base font-semibold text-ink truncate">
                             {post.title}
                           </h4>
                         </div>
@@ -392,25 +392,25 @@ export function ArticleManagerModal({
                           <button
                             type="button"
                             onClick={() => onPreviewArticle(post)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#0D1017] hover:border-blue-500 text-xs font-semibold text-slate-700 dark:text-slate-200"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[9px] border border-line bg-canvas dark:bg-card hover:border-brand text-xs font-semibold text-ink transition-colors"
                           >
-                            <Eye className="w-3.5 h-3.5" aria-hidden="true" />
+                            <Eye className="w-3.5 h-3.5 text-brand" aria-hidden="true" />
                             <span>Preview</span>
                           </button>
 
                           <button
                             type="button"
                             onClick={() => startEditing(post)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#0D1017] hover:border-blue-500 text-xs font-semibold text-slate-700 dark:text-slate-200"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[9px] border border-line bg-canvas dark:bg-card hover:border-brand text-xs font-semibold text-ink transition-colors"
                           >
-                            <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                            <Pencil className="w-3.5 h-3.5 text-brand" aria-hidden="true" />
                             <span>Edit</span>
                           </button>
 
                           <button
                             type="button"
                             onClick={() => handleTogglePublish(post.id)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#0D1017] hover:border-blue-500 text-xs font-semibold text-slate-700 dark:text-slate-200"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[9px] border border-line bg-canvas dark:bg-card hover:border-brand text-xs font-semibold text-ink transition-colors"
                           >
                             {isPublished ? (
                               <>
@@ -420,7 +420,7 @@ export function ArticleManagerModal({
                             ) : (
                               <>
                                 <CheckCircle2
-                                  className="w-3.5 h-3.5 text-emerald-500"
+                                  className="w-3.5 h-3.5 text-[#15803D] dark:text-[#22C55E]"
                                   aria-hidden="true"
                                 />
                                 <span>Publish</span>
@@ -432,7 +432,7 @@ export function ArticleManagerModal({
                             type="button"
                             onClick={() => handleDeleteArticle(post.id)}
                             aria-label={`Delete ${post.title}`}
-                            className="p-1.5 rounded-lg border border-slate-200 dark:border-zinc-800 text-slate-400 hover:text-rose-500 hover:border-rose-500/40"
+                            className="p-1.5 rounded-[9px] border border-line text-ink-muted hover:text-[#EF4444] hover:border-[#EF4444]/40 transition-colors"
                           >
                             <Trash2 className="w-4 h-4" aria-hidden="true" />
                           </button>
@@ -446,13 +446,13 @@ export function ArticleManagerModal({
           ) : (
             <div className="space-y-4">
               {formError && (
-                <p className="px-3.5 py-2.5 rounded-lg border border-rose-500/40 bg-rose-50 dark:bg-rose-950/30 text-xs text-rose-700 dark:text-rose-300">
+                <p className="px-3.5 py-2.5 rounded-lg border border-[#EF4444]/40 bg-[#EF4444]/10 text-xs text-[#DC2626] dark:text-[#EF4444]">
                   {formError}
                 </p>
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <label className="sm:col-span-2 space-y-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <label className="sm:col-span-2 space-y-1 text-xs font-semibold text-ink">
                   <span>Article Title</span>
                   <input
                     type="text"
@@ -463,11 +463,11 @@ export function ArticleManagerModal({
                       )
                     }
                     placeholder="e.g. Building AURA Tool Routing in Python"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm font-normal"
+                    className="input-token w-full px-3 py-2 rounded-[10px] text-sm font-normal"
                   />
                 </label>
 
-                <label className="space-y-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <label className="space-y-1 text-xs font-semibold text-ink">
                   <span>Category</span>
                   <input
                     type="text"
@@ -479,7 +479,7 @@ export function ArticleManagerModal({
                       )
                     }
                     placeholder="AI Systems"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm font-normal"
+                    className="input-token w-full px-3 py-2 rounded-[10px] text-sm font-normal"
                   />
                   <datalist id="article-categories-list">
                     {SUGGESTED_CATEGORIES.map((c) => (
@@ -488,18 +488,18 @@ export function ArticleManagerModal({
                   </datalist>
                 </label>
 
-                <label className="space-y-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <label className="space-y-1 text-xs font-semibold text-ink">
                   <span>Technology Tags (comma-separated)</span>
                   <input
                     type="text"
                     value={tagsText}
                     onChange={(e) => setTagsText(e.target.value)}
                     placeholder="Python, Gemini API, Git"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm font-normal"
+                    className="input-token w-full px-3 py-2 rounded-[10px] text-sm font-normal"
                   />
                 </label>
 
-                <label className="space-y-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <label className="space-y-1 text-xs font-semibold text-ink">
                   <span>Publication Date</span>
                   <input
                     type="text"
@@ -510,11 +510,11 @@ export function ArticleManagerModal({
                       )
                     }
                     placeholder="November 2026"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm font-normal"
+                    className="input-token w-full px-3 py-2 rounded-[10px] text-sm font-normal"
                   />
                 </label>
 
-                <label className="space-y-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
+                <label className="space-y-1 text-xs font-semibold text-ink">
                   <span>Estimated Reading Time</span>
                   <input
                     type="text"
@@ -525,14 +525,14 @@ export function ArticleManagerModal({
                       )
                     }
                     placeholder="4 min read"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm font-normal"
+                    className="input-token w-full px-3 py-2 rounded-[10px] text-sm font-normal"
                   />
                 </label>
               </div>
 
               {/* Cover Image URL or Upload */}
-              <div className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-[#090B10] p-4 space-y-3">
-                <span className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <div className="rounded-xl border border-line bg-surface p-4 space-y-3">
+                <span className="block text-xs font-semibold text-ink">
                   Article Cover Image (Optional URL or Upload)
                 </span>
                 <div className="flex flex-col sm:flex-row gap-3">
@@ -547,9 +547,9 @@ export function ArticleManagerModal({
                       )
                     }
                     placeholder="https://... or /assets/..."
-                    className="flex-1 px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#0D1017] text-sm"
+                    className="input-token flex-1 px-3 py-2 rounded-[10px] text-sm"
                   />
-                  <label className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-[#0D1017] hover:border-blue-500 text-xs font-semibold cursor-pointer shrink-0">
+                  <label className="btn-secondary inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold cursor-pointer shrink-0">
                     <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Upload Image</span>
                     <input
@@ -563,14 +563,16 @@ export function ArticleManagerModal({
                   </label>
                 </div>
                 {coverError && (
-                  <p className="text-xs text-rose-500">{coverError}</p>
+                  <p className="text-xs text-[#DC2626] dark:text-[#EF4444]">
+                    {coverError}
+                  </p>
                 )}
                 {sanitizeArticleCoverUrl(editingPost.coverImageUrl) && (
                   <div className="flex items-center gap-3">
                     <img
                       src={sanitizeArticleCoverUrl(editingPost.coverImageUrl)}
                       alt="Cover preview"
-                      className="w-28 h-16 object-cover rounded-lg border border-slate-200 dark:border-zinc-700"
+                      className="w-28 h-16 object-cover rounded-lg border border-line"
                     />
                     <button
                       type="button"
@@ -579,7 +581,7 @@ export function ArticleManagerModal({
                           prev ? { ...prev, coverImageUrl: '' } : prev
                         )
                       }
-                      className="text-xs text-rose-500 hover:underline font-medium"
+                      className="text-xs text-[#DC2626] dark:text-[#EF4444] hover:underline font-medium"
                     >
                       Remove Cover Image
                     </button>
@@ -587,7 +589,7 @@ export function ArticleManagerModal({
                 )}
               </div>
 
-              <label className="block space-y-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <label className="block space-y-1 text-xs font-semibold text-ink">
                 <span>Short Description (Card Summary)</span>
                 <textarea
                   rows={2}
@@ -598,11 +600,11 @@ export function ArticleManagerModal({
                     )
                   }
                   placeholder="Concise summary shown on the article card..."
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm font-normal"
+                  className="input-token w-full px-3 py-2 rounded-[10px] text-sm font-normal"
                 />
               </label>
 
-              <label className="block space-y-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <label className="block space-y-1 text-xs font-semibold text-ink">
                 <span>Introduction</span>
                 <textarea
                   rows={3}
@@ -613,36 +615,36 @@ export function ArticleManagerModal({
                     )
                   }
                   placeholder="Introduce the project context and problem statement..."
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm font-normal"
+                  className="input-token w-full px-3 py-2 rounded-[10px] text-sm font-normal"
                 />
               </label>
 
-              <label className="block space-y-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <label className="block space-y-1 text-xs font-semibold text-ink">
                 <span>Main Article Content (separate paragraphs with a blank line)</span>
                 <textarea
                   rows={5}
                   value={contentText}
                   onChange={(e) => setContentText(e.target.value)}
                   placeholder="Write your main technical story or draft outline..."
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm font-normal"
+                  className="input-token w-full px-3 py-2 rounded-[10px] text-sm font-normal"
                 />
               </label>
 
-              <label className="block space-y-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <label className="block space-y-1 text-xs font-semibold text-ink">
                 <span>Technical Explanations (one point per line)</span>
                 <textarea
                   rows={3}
                   value={techText}
                   onChange={(e) => setTechText(e.target.value)}
                   placeholder="Component or concept breakdown..."
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm font-normal"
+                  className="input-token w-full px-3 py-2 rounded-[10px] text-sm font-normal"
                 />
               </label>
 
               {/* Code Snippets Editor */}
-              <div className="space-y-3 rounded-xl border border-slate-200 dark:border-zinc-800 p-4">
+              <div className="space-y-3 rounded-xl border border-line bg-surface p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <span className="text-xs font-semibold text-ink">
                     Code Snippets (Optional)
                   </span>
                   <button
@@ -660,7 +662,7 @@ export function ArticleManagerModal({
                           : prev
                       )
                     }
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-brand dark:text-brand-soft hover:underline"
                   >
                     <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Add Snippet</span>
@@ -670,7 +672,7 @@ export function ArticleManagerModal({
                 {(editingPost.codeSnippets ?? []).map((snippet, idx) => (
                   <div
                     key={idx}
-                    className="p-3 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] space-y-2"
+                    className="p-3 rounded-lg border border-line bg-canvas dark:bg-card space-y-2"
                   >
                     <div className="flex items-center gap-2">
                       <input
@@ -685,7 +687,7 @@ export function ArticleManagerModal({
                           })
                         }
                         placeholder="Snippet title"
-                        className="flex-1 px-2.5 py-1 rounded border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#0D1017] text-xs"
+                        className="input-token flex-1 px-2.5 py-1 rounded-[8px] text-xs"
                       />
                       <input
                         type="text"
@@ -699,7 +701,7 @@ export function ArticleManagerModal({
                           })
                         }
                         placeholder="python"
-                        className="w-24 px-2.5 py-1 rounded border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#0D1017] text-xs font-mono"
+                        className="input-token w-24 px-2.5 py-1 rounded-[8px] text-xs font-mono"
                       />
                       <button
                         type="button"
@@ -716,7 +718,7 @@ export function ArticleManagerModal({
                           )
                         }
                         aria-label="Remove snippet"
-                        className="p-1 text-slate-400 hover:text-rose-500"
+                        className="p-1 text-ink-muted hover:text-[#EF4444]"
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
@@ -733,24 +735,24 @@ export function ArticleManagerModal({
                         })
                       }
                       placeholder="Paste code snippet..."
-                      className="w-full px-2.5 py-1.5 rounded border border-slate-200 dark:border-zinc-700 bg-white dark:bg-[#0D1017] text-xs font-mono"
+                      className="input-token w-full px-2.5 py-1.5 rounded-[8px] text-xs font-mono"
                     />
                   </div>
                 ))}
               </div>
 
-              <label className="block space-y-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <label className="block space-y-1 text-xs font-semibold text-ink">
                 <span>Lessons Learned (one per line)</span>
                 <textarea
                   rows={3}
                   value={lessonsText}
                   onChange={(e) => setLessonsText(e.target.value)}
                   placeholder="Key takeaways from building this..."
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm font-normal"
+                  className="input-token w-full px-3 py-2 rounded-[10px] text-sm font-normal"
                 />
               </label>
 
-              <label className="block space-y-1 text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <label className="block space-y-1 text-xs font-semibold text-ink">
                 <span>Conclusion</span>
                 <textarea
                   rows={2}
@@ -761,7 +763,7 @@ export function ArticleManagerModal({
                     )
                   }
                   placeholder="Wrap up with current status or next steps..."
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-zinc-800 bg-slate-50 dark:bg-[#090B10] text-sm font-normal"
+                  className="input-token w-full px-3 py-2 rounded-[10px] text-sm font-normal"
                 />
               </label>
             </div>
@@ -769,13 +771,13 @@ export function ArticleManagerModal({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-slate-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3 bg-slate-50 dark:bg-[#090B10]">
+        <div className="px-6 py-4 border-t border-line flex flex-wrap items-center justify-between gap-3 bg-surface">
           {editingPost ? (
             <>
               <button
                 type="button"
                 onClick={() => setEditingPost(null)}
-                className="px-3.5 py-2 rounded-lg border border-slate-300 dark:border-zinc-700 text-xs font-semibold text-slate-700 dark:text-slate-300"
+                className="btn-secondary px-3.5 py-2 text-xs font-semibold"
               >
                 Back to List
               </button>
@@ -787,7 +789,7 @@ export function ArticleManagerModal({
                     const built = buildArticleFromForm();
                     if (built) onPreviewArticle(built);
                   }}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 dark:border-zinc-700 bg-white dark:bg-[#0D1017] text-xs font-semibold text-slate-800 dark:text-slate-200 hover:border-blue-500"
+                  className="btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold"
                 >
                   <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Preview</span>
@@ -796,7 +798,7 @@ export function ArticleManagerModal({
                 <button
                   type="button"
                   onClick={() => saveEditedArticle('draft')}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-amber-500/40 bg-amber-50/70 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300 text-xs font-semibold"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] border border-brand/40 bg-brand/10 hover:bg-brand/18 text-brand dark:text-brand-soft text-xs font-semibold transition-colors"
                 >
                   <FileText className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Save as Draft</span>
@@ -805,7 +807,7 @@ export function ArticleManagerModal({
                 <button
                   type="button"
                   onClick={() => saveEditedArticle('published')}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold"
+                  className="btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold"
                 >
                   <Send className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Publish Article</span>
@@ -817,7 +819,7 @@ export function ArticleManagerModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold"
+                className="btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold"
               >
                 <Save className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Done</span>

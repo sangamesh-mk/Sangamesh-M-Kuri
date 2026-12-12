@@ -1,16 +1,107 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-@layer base {
-  :root {
-    --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
-    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-  }
+/* ==========================================================================
+   White & Orange Portfolio Design Tokens (Light Mode + Dark Mode)
+   ========================================================================== */
+:root {
+  --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
+  /* Light Mode Tokens */
+  --bg-main: #FFFFFF;
+  --bg-secondary: #F8F8F8;
+  --bg-card: #F1F1F1;
+  --bg-input: #FFFFFF;
+  --bg-muted: #F5F5F5;
+
+  --text-primary: #171717;
+  --text-secondary: #666666;
+
+  --accent-primary: #F97316;
+  --accent-secondary: #FB923C;
+  --accent-hover: #EA580C;
+  --accent-btn-hover: #EA580C;
+  --accent-soft: rgba(249, 115, 22, 0.1);
+  --accent-soft-border: rgba(249, 115, 22, 0.28);
+
+  --border-color: #E5E5E5;
+
+  --status-success: #22C55E;
+  --status-error: #EF4444;
+  --status-info: #3B82F6;
+
+  --header-bg: rgba(255, 255, 255, 0.88);
+  --grid-line: rgba(23, 23, 23, 0.045);
+  --card-shadow: 0 1px 2px rgba(23, 23, 23, 0.04);
+  --card-shadow-hover: 0 8px 24px -10px rgba(23, 23, 23, 0.12);
+
+  color-scheme: light;
+}
+
+.dark {
+  /* Dark Mode Tokens */
+  --bg-main: #0A0A0A;
+  --bg-secondary: #141414;
+  --bg-card: #1C1C1C;
+  --bg-input: #141414;
+  --bg-muted: #202020;
+
+  --text-primary: #FFFFFF;
+  --text-secondary: #A3A3A3;
+
+  --accent-primary: #F97316;
+  --accent-secondary: #FB923C;
+  --accent-hover: #FB923C;
+  --accent-btn-hover: #EA580C;
+  --accent-soft: rgba(249, 115, 22, 0.14);
+  --accent-soft-border: rgba(249, 115, 22, 0.34);
+
+  --border-color: #303030;
+
+  --status-success: #22C55E;
+  --status-error: #EF4444;
+  --status-info: #3B82F6;
+
+  --header-bg: rgba(10, 10, 10, 0.88);
+  --grid-line: rgba(255, 255, 255, 0.035);
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --card-shadow-hover: 0 10px 28px -12px rgba(0, 0, 0, 0.65);
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-canvas: var(--bg-main);
+  --color-surface: var(--bg-secondary);
+  --color-card: var(--bg-card);
+  --color-input: var(--bg-input);
+  --color-muted: var(--bg-muted);
+  --color-ink: var(--text-primary);
+  --color-ink-muted: var(--text-secondary);
+  --color-brand: var(--accent-primary);
+  --color-brand-soft: var(--accent-secondary);
+  --color-brand-hover: var(--accent-hover);
+  --color-line: var(--border-color);
+  --color-success: var(--status-success);
+  --color-danger: var(--status-error);
+  --color-info: var(--status-info);
+}
+
+@layer base {
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+  }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    transition: background-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 220ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   h1, h2, h3, .font-display {
@@ -31,18 +122,112 @@
   text-wrap: balance;
 }
 
+/* Smooth theme surface transitions across cards, sections, headers, and inputs */
+.theme-transition {
+  transition-property: background-color, border-color, color, box-shadow, fill, stroke;
+  transition-duration: 200ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Shared Primary & Secondary Button System */
+.btn-primary {
+  background-color: var(--accent-primary);
+  color: #FFFFFF;
+  border-radius: 11px;
+  box-shadow: 0 1px 2px rgba(249, 115, 22, 0.2);
+  transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-btn-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px -6px rgba(249, 115, 22, 0.38);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn-secondary {
+  background-color: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 11px;
+  transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--accent-primary);
+  color: var(--accent-hover);
+  background-color: var(--accent-soft);
+  transform: translateY(-1px);
+}
+
+.btn-secondary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* Shared Card Surface */
+.surface-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--card-shadow);
+  transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.surface-card-elevated {
+  background-color: var(--bg-main);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--card-shadow);
+  transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dark .surface-card-elevated {
+  background-color: var(--bg-card);
+}
+
+.surface-card-interactive:hover {
+  border-color: var(--accent-primary);
+  box-shadow: var(--card-shadow-hover);
+}
+
+/* Shared Form Input */
+.input-token {
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  transition: border-color 160ms ease, background-color 200ms ease,
+    color 200ms ease, box-shadow 160ms ease;
+}
+
+.input-token::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.72;
+}
+
+.input-token:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
 /* Subtle architectural grid background */
 .bg-architectural-grid {
   background-size: 48px 48px;
   background-image:
-    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
-}
-
-.dark .bg-architectural-grid {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
 }
 
 @media (prefers-reduced-motion: reduce) {
