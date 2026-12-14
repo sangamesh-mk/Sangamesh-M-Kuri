@@ -322,9 +322,11 @@ export function TopHeader({
 export function FloatingUtilityDock({
   theme: _theme,
   onToggleTheme: _onToggleTheme,
+  isChatOpen = false,
 }: {
   theme: ThemeMode;
   onToggleTheme: () => void;
+  isChatOpen?: boolean;
 }) {
   const [showTop, setShowTop] = useState(false);
 
@@ -337,10 +339,10 @@ export function FloatingUtilityDock({
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  if (!showTop) return null;
+  if (!showTop || isChatOpen) return null;
 
   return (
-    <div className="fixed bottom-5 right-5 z-40">
+    <div className="fixed bottom-5 right-22 z-40">
       <button
         type="button"
         onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}

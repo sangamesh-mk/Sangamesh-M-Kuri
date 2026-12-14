@@ -70,6 +70,7 @@ import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { PortfolioEditorModal } from './components/PortfolioEditorModal';
 import { NotFoundPage } from './components/NotFoundPage';
+import { Chatbot } from './components/chatbot/Chatbot';
 
 function parseLocationRoute(): { isNotFound: boolean; articleSlug: string | null } {
   const path = window.location.pathname;
@@ -132,6 +133,7 @@ export default function App() {
     serviceId: PaidServiceId;
   }>({ open: false, serviceId: 'website-design-development' });
   const [consultationModalOpen, setConsultationModalOpen] = useState(false);
+  const [chatbotOpen, setChatbotOpen] = useState(false);
   const [visitorStats, setVisitorStats] = useState<ProfileVisitsState>({
     status: 'loading',
     totalVisits: 0,
@@ -516,6 +518,7 @@ export default function App() {
     }, 60);
   };
 
+
   const matchedArticle = routeState.articleSlug
     ? config.blogPosts.find(
         (p) =>
@@ -528,6 +531,26 @@ export default function App() {
   const effectiveNotFound =
     routeState.isNotFound ||
     Boolean(routeState.articleSlug && !matchedArticle && !(isOwner && previewArticle));
+
+  const navigateToPortfolioSection = useCallback(
+    (sectionSelector: string) => {
+      if (effectiveNotFound || Boolean(activeArticle)) {
+        setPreviewArticle(null);
+        window.history.pushState({}, '', '/');
+        setRouteState({ isNotFound: false, articleSlug: null });
+        window.setTimeout(() => {
+          document
+            .querySelector(sectionSelector)
+            ?.scrollIntoView({ behavior: 'smooth' });
+        }, 70);
+      } else {
+        document
+          .querySelector(sectionSelector)
+          ?.scrollIntoView({ behavior: 'smooth' });
+      }
+    },
+    [activeArticle, effectiveNotFound]
+  );
 
   return (
     <div className="min-h-screen bg-canvas text-ink theme-transition">
@@ -674,7 +697,27 @@ export default function App() {
         onDownloadResume={() => void handleDownloadResume()}
       />
 
-      <FloatingUtilityDock theme={theme} onToggleTheme={toggleTheme} />
+      <FloatingUtilityDock
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        isChatOpen={chatbotOpen}
+      />
+
+      <Chatbot
+        config={config}
+        isOpen={chatbotOpen}
+        onToggleOpen={() => setChatbotOpen((prev) => !prev)}
+        onClose={() => setChatbotOpen(false)}
+        onOpenHireMe={() =>
+          setProjectInquiryModal({
+            open: true,
+            serviceId: 'website-design-development',
+          })
+        }
+        onOpenConsultation={() => setConsultationModalOpen(true)}
+        onDownloadResume={() => void handleDownloadResume()}
+        onNavigateToSection={navigateToPortfolioSection}
+      />
 
       {isOwner && editorState.open && (
         <PortfolioEditorModal
