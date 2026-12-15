@@ -23,9 +23,9 @@ test('services catalog includes all 3 paid services with exact starting prices p
   const ai = SERVICES_CATALOG.find((s) => s.id === 'ai-tools-agents');
   const free = SERVICES_CATALOG.find((s) => s.id === 'free-consultation-guidance');
 
-  assert.equal(web?.startingPrice, '₹2,999');
-  assert.equal(android?.startingPrice, '₹4,999');
-  assert.equal(ai?.startingPrice, '₹2,999');
+  assert.equal(web?.startingPrice, '₹4,999');
+  assert.equal(android?.startingPrice, '₹9,999');
+  assert.equal(ai?.startingPrice, '₹4,999');
   assert.equal(free?.startingPrice, 'FREE — ₹0');
   assert.equal(free?.isFree, true);
 });
@@ -59,7 +59,7 @@ test('validateProjectInquiry enforces required fields and blocks honeypot spam',
     serviceId: 'android-app-development',
     projectTitle: 'Campus Utility Android App',
     requirements: 'Need an Android app with timetable, reminders, and notifications.',
-    budget: '₹5,000 – ₹9,999',
+    budget: '₹8,000 – ₹14,999',
     timeline: '2 – 4 Weeks',
     additionalInfo: '',
     website: 'https://spam.invalid',
@@ -76,7 +76,7 @@ test('buildWhatsAppChatUrl uses configured WhatsApp number, encodes details, and
     serviceId: 'android-app-development' as const,
     projectTitle: 'Student Attendance Tracker',
     requirements: 'Need offline-first attendance tracking and export to CSV.',
-    budget: '₹5,000 – ₹9,999',
+    budget: '₹8,000 – ₹14,999',
     timeline: '2 – 4 Weeks',
     additionalInfo: 'Material 3 UI preferred',
     website: '',
@@ -86,7 +86,7 @@ test('buildWhatsAppChatUrl uses configured WhatsApp number, encodes details, and
 
   const message = buildProjectWhatsAppMessage(payload);
   assert.ok(message.includes('Android App Development'));
-  assert.ok(message.includes('₹4,999'));
+  assert.ok(message.includes('₹9,999'));
   assert.ok(message.includes('Ananya Kulkarni'));
   assert.ok(message.includes('Need offline-first attendance tracking'));
 
@@ -144,7 +144,7 @@ test('Free Consultation accepts either Email or WhatsApp number and formats What
     serviceId: 'ai-tools-agents',
     projectTitle: 'Support Assistant Bot',
     requirements: 'Custom AI assistant for answering student admission FAQs.',
-    budget: '₹2,999 – ₹4,999',
+    budget: '₹4,999 – ₹7,999',
     timeline: '1 – 2 Weeks',
     additionalInfo: '',
   });

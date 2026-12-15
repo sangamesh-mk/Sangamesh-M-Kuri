@@ -16,7 +16,7 @@ export const SERVICES_CATALOG: ServiceOffering[] = [
       'Modern personal portfolios, business websites, and high-converting landing pages built for mobile, tablet, and desktop.',
     fullDescription:
       'Complete design and full-stack implementation of fast, responsive websites tailored to your brand and goals. From personal portfolio sites and crisp product landing pages to custom company websites with working contact forms and backend integration.',
-    startingPrice: '₹2,999',
+    startingPrice: '₹4,999',
     features: [
       'Modern and professional website development',
       'Personal portfolio websites',
@@ -59,7 +59,7 @@ export const SERVICES_CATALOG: ServiceOffering[] = [
       'Custom Android apps featuring clean UI/UX, structured navigation, API connectivity, and dependable database integration.',
     fullDescription:
       'End-to-end Android application development focused on usability, clean screens, and real-world utility—whether for small business workflows, student and campus communities, or productivity tools connected to cloud backends.',
-    startingPrice: '₹4,999',
+    startingPrice: '₹9,999',
     features: [
       'Custom Android application development',
       'Business applications',
@@ -101,7 +101,7 @@ export const SERVICES_CATALOG: ServiceOffering[] = [
       'Custom AI tools, Gemini-powered chatbots, autonomous tool-using agents, and workflow automation integrated into your software.',
     fullDescription:
       'Practical AI engineering focused on real utility—from custom Python AI agents with tool execution and persistent memory to tailored chatbots and intelligent automation integrated cleanly into existing web or business workflows.',
-    startingPrice: '₹2,999',
+    startingPrice: '₹4,999',
     features: [
       'Custom AI-powered tools',
       'AI chatbot development',
@@ -254,9 +254,9 @@ export const WHY_CHOOSE_ME_ITEMS: WhyChooseMeItem[] = [
 ];
 
 export const BUDGET_OPTIONS = [
-  '₹2,999 – ₹4,999',
-  '₹5,000 – ₹9,999',
-  '₹10,000 – ₹24,999',
+  '₹4,999 – ₹7,999',
+  '₹8,000 – ₹14,999',
+  '₹15,000 – ₹24,999',
   '₹25,000+',
   'Need Quotation / Discuss Later',
 ];

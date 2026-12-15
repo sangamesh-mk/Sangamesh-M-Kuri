@@ -1056,8 +1056,10 @@ export function buildChatbotKnowledge(
         'quotation',
         'rupees',
         'inr',
-        '₹2999',
         '₹4999',
+        '₹7999',
+        '₹9999',
+        '₹14999',
       ],
       answerParagraphs: [
         'Here are the verified starting prices listed in Sangamesh’s portfolio:',

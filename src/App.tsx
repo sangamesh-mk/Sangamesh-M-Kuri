@@ -54,6 +54,9 @@ import { AboutSection } from './components/AboutSection';
 import { SkillsSection } from './components/SkillsSection';
 import { ProjectsSection } from './components/ProjectsSection';
 import { ServicesSection } from './components/ServicesSection';
+import { PricingCalculatorSection } from './components/PricingCalculatorSection';
+import { QuoteInquiryModal } from './components/QuoteInquiryModal';
+import type { ProjectEstimateBreakdown } from './utils/pricingCalculator';
 import {
   FreeConsultationModal,
   ProjectInquiryModal,
@@ -133,6 +136,8 @@ export default function App() {
     serviceId: PaidServiceId;
   }>({ open: false, serviceId: 'website-design-development' });
   const [consultationModalOpen, setConsultationModalOpen] = useState(false);
+  const [quoteModalEstimate, setQuoteModalEstimate] =
+    useState<ProjectEstimateBreakdown | null>(null);
   const [chatbotOpen, setChatbotOpen] = useState(false);
   const [visitorStats, setVisitorStats] = useState<ProfileVisitsState>({
     status: 'loading',
@@ -658,6 +663,9 @@ export default function App() {
               })
             }
           />
+          <PricingCalculatorSection
+            onRequestQuote={(breakdown) => setQuoteModalEstimate(breakdown)}
+          />
           <ExperienceAndEducation
             timeline={config.timeline}
             education={config.education}
@@ -782,6 +790,15 @@ export default function App() {
           recipientEmail={config.profile.email}
           socialLinks={config.socialLinks}
           onClose={() => setConsultationModalOpen(false)}
+        />
+      )}
+
+      {quoteModalEstimate && (
+        <QuoteInquiryModal
+          estimate={quoteModalEstimate}
+          recipientEmail={config.profile.email}
+          socialLinks={config.socialLinks}
+          onClose={() => setQuoteModalEstimate(null)}
         />
       )}
     </div>

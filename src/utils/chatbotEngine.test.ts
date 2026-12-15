@@ -55,8 +55,9 @@ test('natural variations map accurately to intro, projects, education, and prici
 
   const pricing = matchChatbotQuestion('How much does a website cost?', knowledge);
   assert.equal(pricing.matchedEntryId, 'pricing-overview');
-  assert.ok(pricing.bullets?.some((b) => b.includes('₹2,999')));
-  assert.ok(pricing.bullets?.some((b) => b.includes('₹4,999')));
+  assert.ok(pricing.bullets?.some((b) => b.includes('Website Design & Development: Starting at ₹4,999')));
+  assert.ok(pricing.bullets?.some((b) => b.includes('Android App Development: Starting at ₹9,999')));
+  assert.ok(pricing.bullets?.some((b) => b.includes('AI Tools & AI Agents: Starting at ₹4,999')));
 });
 
 test('project queries return verified URLs and refuse to fabricate unpublished details', () => {
